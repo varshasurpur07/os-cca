@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Linux Disk Space Analyzer - OS Dashboard</title>
+  <style>
+    :root {
+      --bg-primary: #0f172a;
+      --bg-secondary: #1e293b;
+      --bg-card: #1e293b;
+      --bg-card-hover: #334155;
+      --border-color: #334155;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --accent-cyan: #06b6d4;
+      --accent-blue: #3b82f6;
+      --accent-green: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-purple: #8b5cf6;
+      --accent-rose: #f43f5e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      padding: 24px;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border-color);
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .title-area h1 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      padding: 3px 8px;
+      border-radius: 9999px;
+      font-weight: 600;
+      background: rgba(6, 182, 212, 0.15);
+      color: var(--accent-cyan);
+      border: 1px solid rgba(6, 182, 212, 0.3);
+    }
+
+    .subtitle {
+      color: var(--text-secondary);
+      font-size: 0.88rem;
+      margin-top: 4px;
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .btn {
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+      border: 1px solid var(--border-color);
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .btn:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--accent-cyan);
+    }
+
+    .btn-primary {
+      background: var(--accent-blue);
+      border-color: var(--accent-blue);
+    }
+    .btn-primary:hover {
+      background: #2563eb;
+    }
+
+    /* KPI Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 4px;
+      height: 100%;
+    }
+
+    .kpi-card.cyan::before { background: var(--accent-cyan); }
+    .kpi-card.green::before { background: var(--accent-green); }
+    .kpi-card.amber::before { background: var(--accent-amber); }
+    .kpi-card.purple::before { background: var(--accent-purple); }
+
+    .kpi-label {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+
+    .kpi-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin: 6px 0 2px 0;
+    }
+
+    .kpi-sub {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    /* Visual Distribution Section */
+    .section-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+
+    /* Visual Bar Stack */
+    .visual-stack {
+      display: flex;
+      height: 24px;
+      border-radius: 6px;
+      overflow: hidden;
+      margin-bottom: 12px;
+      background: #090d16;
+    }
+
+    .visual-segment {
+      height: 100%;
+      transition: width 0.3s ease;
+      position: relative;
+    }
+
+    .visual-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+    }
+
+    /* Explorer / Table */
+    .explorer-nav {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #090d16;
+      padding: 10px 14px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      border: 1px solid var(--border-color);
+      flex-wrap: wrap;
+    }
+
+    .breadcrumbs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.85rem;
+      flex-grow: 1;
+      overflow-x: auto;
+    }
+
+    .crumb {
+      color: var(--accent-cyan);
+      cursor: pointer;
+      text-decoration: underline;
+    }
+    .crumb.current {
+      color: var(--text-primary);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .table-container {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.88rem;
+    }
+
+    th {
+      background: #131d2e;
+      color: var(--text-secondary);
+      font-weight: 600;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    td {
+      padding: 12px 14px;
+      border-bottom: 1px solid #243247;
+      vertical-align: middle;
+    }
+
+    tr:hover td {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .item-name {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-weight: 500;
+    }
+
+    .item-name.dir {
+      color: var(--accent-cyan);
+    }
+    .item-name.dir:hover {
+      text-decoration: underline;
+    }
+
+    .item-name.file {
+      color: var(--text-primary);
+    }
+
+    .icon-badge {
+      font-size: 0.7rem;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+    .icon-dir { background: rgba(6, 182, 212, 0.2); color: var(--accent-cyan); }
+    .icon-file { background: rgba(16, 185, 129, 0.2); color: var(--accent-green); }
+
+    .bar-outer {
+      background: #090d16;
+      border-radius: 4px;
+      height: 8px;
+      width: 120px;
+      overflow: hidden;
+      display: inline-block;
+      vertical-align: middle;
+      margin-right: 8px;
+    }
+
+    .bar-inner {
+      height: 100%;
+      background: var(--accent-cyan);
+      border-radius: 4px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .modal {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      width: 90%;
+      max-width: 540px;
+      padding: 24px;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+    }
+
+    .modal-title {
+      font-size: 1.15rem;
+      font-weight: 600;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+
+    .meta-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 0.88rem;
+    }
+
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .meta-key {
+      color: var(--text-secondary);
+    }
+
+    .meta-val {
+      font-weight: 600;
+      font-family: monospace;
+    }
+
+    /* Terminal instructions footer */
+    .instructions-card {
+      background: #090d16;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 16px;
+      font-size: 0.85rem;
+      margin-top: 24px;
+      color: var(--text-secondary);
+    }
+
+    .code-pill {
+      background: #1e293b;
+      color: #38bdf8;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: monospace;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header>
+      <div class="title-area">
+        <h1>
+          Linux Disk Space Analyzer
+          <span class="badge">Operating Systems Project</span>
+        </h1>
+        <div class="subtitle">Multi-Threaded POSIX Filesystem & Inode Allocation Visualizer</div>
+      </div>
+      <div class="controls">
+        <input type="file" id="jsonFileInput" accept=".json" style="display:none">
+        <button class="btn" onclick="document.getElementById('jsonFileInput').click()">
+          📁 Load Custom Scan JSON
+        </button>
+        <button class="btn btn-primary" onclick="resetToRoot()">
+          ↺ Reset View
+        </button>
+      </div>
+    </header>
+
+    <!-- Top KPI Cards -->
+    <div class="kpi-grid">
+      <div class="kpi-card cyan">
+        <div class="kpi-label">Apparent Size (st_size)</div>
+        <div class="kpi-value" id="kpiApparent">-</div>
+        <div class="kpi-sub">Total logical file byte count</div>
+      </div>
+      <div class="kpi-card green">
+        <div class="kpi-label">Physical Block Allocation</div>
+        <div class="kpi-value" id="kpiAllocated">-</div>
+        <div class="kpi-sub">Actual 512-byte blocks (st_blocks)</div>
+      </div>
+      <div class="kpi-card amber">
+        <div class="kpi-label">Internal Fragmentation</div>
+        <div class="kpi-value" id="kpiOverhead">-</div>
+        <div class="kpi-sub">Slack space from block rounding</div>
+      </div>
+      <div class="kpi-card purple">
+        <div class="kpi-label">Scanned Hierarchy</div>
+        <div class="kpi-value" id="kpiItems">-</div>
+        <div class="kpi-sub" id="kpiItemsSub">0 Files | 0 Directories</div>
+      </div>
+    </div>
+
+    <!-- Visual Space Distribution -->
+    <div class="section-card">
+      <div class="section-header">
+        <div class="section-title">Directory Space Distribution</div>
+        <div class="badge" id="currentDirBadge">Root: .</div>
+      </div>
+      <div class="visual-stack" id="visualStack"></div>
+      <div class="visual-legend" id="visualLegend"></div>
+    </div>
+
+    <!-- Interactive Directory Explorer -->
+    <div class="section-card">
+      <div class="explorer-nav">
+        <button class="btn" id="btnUpDir" onclick="goUpDirectory()" style="padding: 4px 10px;">
+          ⬆ Up
+        </button>
+        <div class="breadcrumbs" id="breadcrumbs"></div>
+      </div>
+
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 70px;">Type</th>
+              <th>Name</th>
+              <th>Apparent Size</th>
+              <th>Allocated Disk</th>
+              <th>Usage %</th>
+              <th>Items</th>
+              <th>Inode (st_ino)</th>
+              <th style="width: 80px;">Action</th>
+            </tr>
+          </thead>
+          <tbody id="fileTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- OS Project Terminal Instructions -->
+    <div class="instructions-card">
+      <strong>💻 Terminal Demo:</strong> Run <span class="code-pill">.\disk_analyzer.exe</span> directly in PowerShell to launch the full-screen interactive Terminal TUI with arrow-key navigation and live bar charts. Run <span class="code-pill">.\disk_analyzer.exe --cli -e scan_data.json .</span> to generate an updated JSON analysis.
+    </div>
+  </div>
+
+  <!-- Inode Inspection Modal -->
+  <div class="modal-backdrop" id="metaModal">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title" id="modalTitle">File / Inode Inspection</div>
+        <button class="modal-close" onclick="closeModal()">&times;</button>
+      </div>
+      <div class="meta-list" id="modalContent"></div>
+    </div>
+  </div>
+
+  <script>
+    // Initial data embedded from scan_data.json
+    let scanData = {
+      "name": ".",
+      "type": "DIR ",
+      "apparent_bytes": 560829,
+      "allocated_bytes": 610304,
+      "inode": 73746443898250809,
+      "files": 21,
+      "subdirs": 3,
+      "children": [
+        {
+          "name": "disk_analyzer.exe",
+          "type": "FILE",
+          "apparent_bytes": 285397,
+          "allocated_bytes": 286720,
+          "inode": 7881299348258140,
+          "files": 0,
+          "subdirs": 0
+        },
+        {
+          "name": "obj",
+          "type": "DIR ",
+          "apparent_bytes": 181989,
+          "allocated_bytes": 196608,
+          "inode": 6473924464704846,
+          "files": 5,
+          "subdirs": 0,
+          "children": [
+            { "name": "Tui.o", "type": "FILE", "apparent_bytes": 67340, "allocated_bytes": 69632, "inode": 3096224744177241, "files": 0, "subdirs": 0 },
+            { "name": "Scanner.o", "type": "FILE", "apparent_bytes": 49508, "allocated_bytes": 53248, "inode": 3659174697598551, "files": 0, "subdirs": 0 },
+            { "name": "main.o", "type": "FILE", "apparent_bytes": 35338, "allocated_bytes": 36864, "inode": 4503599627730511, "files": 0, "subdirs": 0 },
+            { "name": "FileSystem.o", "type": "FILE", "apparent_bytes": 17017, "allocated_bytes": 20480, "inode": 5910974511283790, "files": 0, "subdirs": 0 },
+            { "name": "ThreadPool.o", "type": "FILE", "apparent_bytes": 12786, "allocated_bytes": 16384, "inode": 4785074604874288, "files": 0, "subdirs": 0 }
+          ]
+        },
+        {
+          "name": "src",
+          "type": "DIR ",
+          "apparent_bytes": 50149,
+          "allocated_bytes": 61440,
+          "inode": 7881299348256333,
+          "files": 5,
+          "subdirs": 0,
+          "children": [
+            { "name": "Tui.cpp", "type": "FILE", "apparent_bytes": 22638, "allocated_bytes": 24576, "inode": 10133099161878931, "files": 0, "subdirs": 0 },
+            { "name": "main.cpp", "type": "FILE", "apparent_bytes": 9568, "allocated_bytes": 12288, "inode": 4222124651019538, "files": 0, "subdirs": 0 },
+            { "name": "FileSystem.cpp", "type": "FILE", "apparent_bytes": 9188, "allocated_bytes": 12288, "inode": 3940649674442227, "files": 0, "subdirs": 0 },
+            { "name": "Scanner.cpp", "type": "FILE", "apparent_bytes": 6662, "allocated_bytes": 8192, "inode": 6755399441548545, "files": 0, "subdirs": 0 },
+            { "name": "ThreadPool.cpp", "type": "FILE", "apparent_bytes": 2093, "allocated_bytes": 4096, "inode": 4785074604874052, "files": 0, "subdirs": 0 }
+          ]
+        },
+        {
+          "name": "REPORT.md",
+          "type": "FILE",
+          "apparent_bytes": 13155,
+          "allocated_bytes": 16384,
+          "inode": 11821949021873099,
+          "files": 0,
+          "subdirs": 0
+        },
+        {
+          "name": "include",
+          "type": "DIR ",
+          "apparent_bytes": 12988,
+          "allocated_bytes": 20480,
+          "inode": 11258999068434502,
+          "files": 5,
+          "subdirs": 0,
+          "children": [
+            { "name": "Types.hpp", "type": "FILE", "apparent_bytes": 3924, "allocated_bytes": 4096, "inode": 12666373951992982, "files": 0, "subdirs": 0 },
+            { "name": "FileSystem.hpp", "type": "FILE", "apparent_bytes": 3244, "allocated_bytes": 4096, "inode": 10414574138722889, "files": 0, "subdirs": 0 },
+            { "name": "Tui.hpp", "type": "FILE", "apparent_bytes": 2400, "allocated_bytes": 4096, "inode": 10696049115566671, "files": 0, "subdirs": 0 },
+            { "name": "Scanner.hpp", "type": "FILE", "apparent_bytes": 1843, "allocated_bytes": 4096, "inode": 8725724278788414, "files": 0, "subdirs": 0 },
+            { "name": "ThreadPool.hpp", "type": "FILE", "apparent_bytes": 1577, "allocated_bytes": 4096, "inode": 5910974511283626, "files": 0, "subdirs": 0 }
+          ]
+        },
+        {
+          "name": "README.md",
+          "type": "FILE",
+          "apparent_bytes": 8928,
+          "allocated_bytes": 12288,
+          "inode": 2814749767335912,
+          "files": 0,
+          "subdirs": 0
+        },
+        {
+          "name": "Makefile",
+          "type": "FILE",
+          "apparent_bytes": 1268,
+          "allocated_bytes": 4096,
+          "inode": 4222124651019623,
+          "files": 0,
+          "subdirs": 0
+        },
+        {
+          "name": "CMakeLists.txt",
+          "type": "FILE",
+          "apparent_bytes": 772,
+          "allocated_bytes": 4096,
+          "inode": 10977524091709477,
+          "files": 0,
+          "subdirs": 0
+        }
+      ]
+    };
+
+    let currentNavPath = []; // Array of node pointers
+    const palette = ['#06b6d4', '#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899', '#14b8a6', '#6366f1'];
+
+    function formatBytes(bytes) {
+      if (bytes === 0) return '0 B';
+      const k = 1024;
+      const sizes = ['B', 'KiB', 'MiB', 'GiB', 'TiB'];
+      const i = Math.floor(Math.log(bytes) / Math.log(k));
+      return (bytes / Math.pow(k, i)).toFixed(2) + ' ' + sizes[i];
+    }
+
+    function getCurrentDirNode() {
+      let node = scanData;
+      for (const idx of currentNavPath) {
+        if (node.children && node.children[idx]) {
+          node = node.children[idx];
+        }
+      }
+      return node;
+    }
+
+    function updateKPIs() {
+      const root = scanData;
+      document.getElementById('kpiApparent').textContent = formatBytes(root.apparent_bytes);
+      document.getElementById('kpiAllocated').textContent = formatBytes(root.allocated_bytes);
+
+      const overhead = root.allocated_bytes > root.apparent_bytes 
+        ? (((root.allocated_bytes - root.apparent_bytes) / root.allocated_bytes) * 100).toFixed(1) + '%'
+        : '0.0%';
+      document.getElementById('kpiOverhead').textContent = overhead;
+
+      document.getElementById('kpiItems').textContent = (root.files + root.subdirs).toLocaleString();
+      document.getElementById('kpiItemsSub').textContent = `${root.files} Files | ${root.subdirs} Directories`;
+    }
+
+    function renderBreadcrumbs() {
+      const bc = document.getElementById('breadcrumbs');
+      bc.innerHTML = '';
+
+      const rootSpan = document.createElement('span');
+      rootSpan.className = currentNavPath.length === 0 ? 'crumb current' : 'crumb';
+      rootSpan.textContent = scanData.name || 'Root';
+      rootSpan.onclick = () => resetToRoot();
+      bc.appendChild(rootSpan);
+
+      let curr = scanData;
+      currentNavPath.forEach((childIdx, depth) => {
+        const sep = document.createElement('span');
+        sep.textContent = ' / ';
+        sep.style.color = '#64748b';
+        bc.appendChild(sep);
+
+        curr = curr.children[childIdx];
+        const span = document.createElement('span');
+        const isCurrent = depth === currentNavPath.length - 1;
+        span.className = isCurrent ? 'crumb current' : 'crumb';
+        span.textContent = curr.name;
+        if (!isCurrent) {
+          span.onclick = () => {
+            currentNavPath = currentNavPath.slice(0, depth + 1);
+            renderView();
+          };
+        }
+        bc.appendChild(span);
+      });
+
+      document.getElementById('btnUpDir').disabled = (currentNavPath.length === 0);
+    }
+
+    function renderVisualStack(node) {
+      const stack = document.getElementById('visualStack');
+      const legend = document.getElementById('visualLegend');
+      stack.innerHTML = '';
+      legend.innerHTML = '';
+
+      if (!node.children || node.children.length === 0) {
+        stack.innerHTML = '<div style="color:#64748b; line-height:24px; padding-left:10px; font-size:0.8rem;">Empty directory</div>';
+        return;
+      }
+
+      const totalSize = node.apparent_bytes || 1;
+      const sorted = [...node.children].sort((a, b) => b.apparent_bytes - a.apparent_bytes);
+
+      sorted.slice(0, 8).forEach((item, index) => {
+        const color = palette[index % palette.length];
+        const pct = ((item.apparent_bytes / totalSize) * 100);
+
+        if (pct > 0.5) {
+          const seg = document.createElement('div');
+          seg.className = 'visual-segment';
+          seg.style.width = pct + '%';
+          seg.style.backgroundColor = color;
+          seg.title = `${item.name}: ${formatBytes(item.apparent_bytes)} (${pct.toFixed(1)}%)`;
+          stack.appendChild(seg);
+
+          const legItem = document.createElement('div');
+          legItem.className = 'legend-item';
+          legItem.innerHTML = `
+            <div class="legend-dot" style="background:${color}"></div>
+            <span>${item.name} (${pct.toFixed(1)}%)</span>
+          `;
+          legend.appendChild(legItem);
+        }
+      });
+    }
+
+    function renderTable(node) {
+      const tbody = document.getElementById('fileTableBody');
+      tbody.innerHTML = '';
+      document.getElementById('currentDirBadge').textContent = 'Path: ' + (node.name || '.');
+
+      if (!node.children || node.children.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; color:#64748b; padding:20px;">No entries inside this directory</td></tr>';
+        return;
+      }
+
+      const totalSize = node.apparent_bytes || 1;
+      const sorted = [...node.children].sort((a, b) => b.apparent_bytes - a.apparent_bytes);
+
+      sorted.forEach((item, index) => {
+        const tr = document.createElement('tr');
+        const isDir = item.type.trim() === 'DIR';
+        const pct = ((item.apparent_bytes / totalSize) * 100).toFixed(1);
+
+        tr.innerHTML = `
+          <td>
+            <span class="icon-badge ${isDir ? 'icon-dir' : 'icon-file'}">
+              ${isDir ? 'DIR' : 'FILE'}
+            </span>
+          </td>
+          <td>
+            <div class="item-name ${isDir ? 'dir' : 'file'}" onclick="${isDir ? `drillDown(${node.children.indexOf(item)})` : `openInspectModal(${index})`}">
+              ${isDir ? '📁' : '📄'} ${item.name}${isDir ? '/' : ''}
+            </div>
+          </td>
+          <td style="font-weight:600;">${formatBytes(item.apparent_bytes)}</td>
+          <td style="color:#94a3b8;">${formatBytes(item.allocated_bytes)}</td>
+          <td>
+            <div class="bar-outer">
+              <div class="bar-inner" style="width: ${Math.min(pct, 100)}%;"></div>
+            </div>
+            <span style="font-size:0.78rem; color:#94a3b8;">${pct}%</span>
+          </td>
+          <td style="color:#94a3b8;">${isDir ? (item.files + item.subdirs) : '-'}</td>
+          <td style="font-family:monospace; color:#64748b; font-size:0.8rem;">${item.inode || 'N/A'}</td>
+          <td>
+            <button class="btn" style="padding:2px 8px; font-size:0.75rem;" onclick="openInspectModal(${index})">
+              Inspect
+            </button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderView() {
+      const node = getCurrentDirNode();
+      renderBreadcrumbs();
+      renderVisualStack(node);
+      renderTable(node);
+    }
+
+    function drillDown(childIndex) {
+      currentNavPath.push(childIndex);
+      renderView();
+    }
+
+    function goUpDirectory() {
+      if (currentNavPath.length > 0) {
+        currentNavPath.pop();
+        renderView();
+      }
+    }
+
+    function resetToRoot() {
+      currentNavPath = [];
+      renderView();
+    }
+
+    function openInspectModal(childIndex) {
+      const parentNode = getCurrentDirNode();
+      const item = parentNode.children[childIndex];
+      if (!item) return;
+
+      document.getElementById('modalTitle').textContent = (item.type.trim() === 'DIR' ? '📁 ' : '📄 ') + item.name;
+      const content = document.getElementById('modalContent');
+
+      const overheadBytes = item.allocated_bytes > item.apparent_bytes ? (item.allocated_bytes - item.apparent_bytes) : 0;
+      const overheadPct = item.allocated_bytes > 0 ? ((overheadBytes / item.allocated_bytes) * 100).toFixed(1) : '0.0';
+
+      content.innerHTML = `
+        <div class="meta-row"><span class="meta-key">Type</span><span class="meta-val">${item.type.trim()}</span></div>
+        <div class="meta-row"><span class="meta-key">Apparent Size (st_size)</span><span class="meta-val">${formatBytes(item.apparent_bytes)} (${item.apparent_bytes.toLocaleString()} bytes)</span></div>
+        <div class="meta-row"><span class="meta-key">Physical Allocation (st_blocks)</span><span class="meta-val">${formatBytes(item.allocated_bytes)} (${item.allocated_bytes.toLocaleString()} bytes)</span></div>
+        <div class="meta-row"><span class="meta-key">Internal Fragmentation Overhead</span><span class="meta-val" style="color:var(--accent-amber)">+${formatBytes(overheadBytes)} (${overheadPct}%)</span></div>
+        <div class="meta-row"><span class="meta-key">Inode Number (st_ino)</span><span class="meta-val">${item.inode}</span></div>
+        <div class="meta-row"><span class="meta-key">Subdirectories Contained</span><span class="meta-val">${item.subdirs || 0}</span></div>
+        <div class="meta-row"><span class="meta-key">Files Contained</span><span class="meta-val">${item.files || 0}</span></div>
+      `;
+
+      document.getElementById('metaModal').style.display = 'flex';
+    }
+
+    function closeModal() {
+      document.getElementById('metaModal').style.display = 'none';
+    }
+
+    // Load custom JSON file
+    document.getElementById('jsonFileInput').addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        try {
+          scanData = JSON.parse(evt.target.result);
+          currentNavPath = [];
+          updateKPIs();
+          renderView();
+        } catch (err) {
+          alert('Error parsing JSON scan file: ' + err.message);
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    // Close modal on click outside
+    window.onclick = function(e) {
+      const modal = document.getElementById('metaModal');
+      if (e.target === modal) {
+        closeModal();
+      }
+    };
+
+    // Initialize on page load
+    updateKPIs();
+    renderView();
+  </script>
+</body>
+</html>

@@ -1,0 +1,677 @@
+  {
+    "name": "Downloads",
+    "type": "DIR ",
+    "apparent_bytes": 1515915159,
+    "allocated_bytes": 1516068864,
+    "inode": 844424930139561,
+    "files": 72,
+    "subdirs": 2,
+    "children": [
+      {
+        "name": "GitHubDesktopSetup-x64.exe",
+        "type": "FILE",
+        "apparent_bytes": 307455776,
+        "allocated_bytes": 307458048,
+        "inode": 3659174697558641,
+        "files": 0,
+        "subdirs": 0
+      },
+      {
+        "name": "CursorUserSetup-x64-3.22.7.exe",
+        "type": "FILE",
+        "apparent_bytes": 212518176,
+        "allocated_bytes": 212520960,
+        "inode": 3659174697745290,
+        "files": 0,
+        "subdirs": 0
+      },
+      {
+        "name": "Antigravity-x64 (3).exe",
+        "type": "FILE",
+        "apparent_bytes": 164082024,
+        "allocated_bytes": 164085760,
+        "inode": 68116944363983540,
+        "files": 0,
+        "subdirs": 0
+      },
+      {
+        "name": "Antigravity-x64 (2).exe",
+        "type": "FILE",
+        "apparent_bytes": 148189280,
+        "allocated_bytes": 148193280,
+        "inode": 23643898043717128,
+        "files": 0,
+        "subdirs": 0
+      },
+      {
+        "name": "Antigravity-x64 (1).exe",
+        "type": "FILE",
+        "apparent_bytes": 147709824,
+        "allocated_bytes": 147709952,
+        "inode": 22517998137109708,
+        "files": 0,
+        "subdirs": 0
+      },
+      {
+        "name": "Antigravity-x64.exe",
+        "type": "FILE",
+        "apparent_bytes": 137888680,
+        "allocated_bytes": 137891840,
+        "inode": 22517998137026942,
+        "files": 0,
+        "subdirs": 0
+      },
+      {
+        "name": "mariadb-13.0.2-winx64 (1).msi",
+        "type": "FILE",
+        "apparent_bytes": 93032448,
+        "allocated_bytes": 93032448,
+        "inode": 20547673299957534,
+        "files": 0,
+        "subdirs": 0
+      },
+      {
+        "name": "mariadb-13.0.2-winx64.msi",
+        "type": "FILE",
+        "apparent_bytes": 93032448,
+        "allocated_bytes": 93032448,
+        "inode": 10977524091935727,
+        "files": 0,
+        "subdirs": 0
+      },
+      {
+        "name": "Git-2.55.0.3-64-bit.exe",
+        "type": "FILE",
+        "apparent_bytes": 65388144,
+        "allocated_bytes": 65388544,
+        "inode": 6192449487780959,
+        "files": 0,
+        "subdirs": 0
+      },
+      {
+        "name": "vlc-3.0.24-win64.exe",
+        "type": "FILE",
+        "apparent_bytes": 46269360,
+        "allocated_bytes": 46272512,
+        "inode": 17169973579569634,
+        "files": 0,
+        "subdirs": 0
+      },
+      {
+        "name": "vibetrade_dataset.csv",
+        "type": "FILE",
+        "apparent_bytes": 25804952,
+        "allocated_bytes": 25808896,
+        "inode": 21673573206722975,
+        "files": 0,
+        "subdirs": 0
+      },
+      {
+        "name": "VibeTrade.pdf",
+        "type": "FILE",
+        "apparent_bytes": 13343216,
+        "allocated_bytes": 13344768,
+        "inode": 4222124651136618,
+        "files": 0,
+        "subdirs": 0
+      },
+      {
+        "name": "college-website-main.zip",
+        "type": "FILE",
+        "apparent_bytes": 12256306,
+        "allocated_bytes": 12259328,
+        "inode": 21110623253435177,
+        "files": 0,
+        "subdirs": 0
+      },
+      {
+        "name": "Claude Setup.exe",
+        "type": "FILE",
+        "apparent_bytes": 7088800,
+        "allocated_bytes": 7090176,
+        "inode": 73183493944785014,
+        "files": 0,
+        "subdirs": 0
+      },
+      {
+        "name": "01 Attention.mp3",
+        "type": "FILE",
+        "apparent_bytes": 4499901,
+        "allocated_bytes": 4501504,
+        "inode": 1970324837558188,
+        "files": 0,
+        "subdirs": 0
+      },
+      {
+        "name": "20251115_185624.jpg",
+        "type": "FILE",
+        "apparent_bytes": 4324187,
+        "allocated_bytes": 4325376,
+        "inode": 38843546786083538,
+        "files": 0,
+        "subdirs": 0
+      },
+      {
+        "name": "raksha-bandhan-lettering-concept.zip",
+        "type": "FILE",
+        "apparent_bytes": 3876836,
+        "allocated_bytes": 3878912,
+        "inode": 22236523160180304,
+        "files": 0,
+        "subdirs": 0
+      },
+      {
+        "name": "ChatGPT Image Oct 17, 2026, 02_40_02 PM.png",
+        "type": "FILE",
+        "apparent_bytes": 2854210,
+        "allocated_bytes": 2854912,
+        "inode": 14636698789158642,
+        "files": 0,
+        "subdirs": 0
+      },
+      {
+        "name": "Gemini_Generated_Image_8ndprq8ndprq8ndp.png",
+        "type": "FILE",
+        "apparent_bytes": 2576187,
+        "allocated_bytes": 2576384,
+        "inode": 9288674231543879,
+        "files": 0,
+        "subdirs": 0
+      },
+      {
+        "name": "Gemini_Generated_Image_346b4j346b4j346b.png",
+        "type": "FILE",
+        "apparent_bytes": 2511787,
+        "allocated_bytes": 2514944,
+        "inode": 36873221949302544,
+        "files": 0,
+        "subdirs": 0
+      },
+      {
+        "name": "Gemini_Generated_Image_jnjg4yjnjg4yjnjg.png",
+        "type": "FILE",
+        "apparent_bytes": 2500624,
+        "allocated_bytes": 2502656,
+        "inode": 17169973579459256,
+        "files": 0,
+        "subdirs": 0
+      },
+      {
+        "name": "TANDAVA.mp4",
+        "type": "FILE",
+        "apparent_bytes": 1876402,
+        "allocated_bytes": 1880064,
+        "inode": 20829148276610652,
+        "files": 0,
+        "subdirs": 0
+      },
+      {
+        "name": "CapCut Installer.exe",
+        "type": "FILE",
+        "apparent_bytes": 1462848,
+        "allocated_bytes": 1466368,
+        "inode": 10133099161601791,
+        "files": 0,
+        "subdirs": 0
+      },
+      {
+        "name": "WhatsApp Installer.exe",
+        "type": "FILE",
+        "apparent_bytes": 1462848,
+        "allocated_bytes": 1466368,
+        "inode": 10414574138480844,
+        "files": 0,
+        "subdirs": 0
+      },
+      {
+        "name": "matlab data ana.pdf",
+        "type": "FILE",
+        "apparent_bytes": 941282,
+        "allocated_bytes": 942080,
+        "inode": 15481123719273983,
+        "files": 0,
+        "subdirs": 0
+      },
+      {
+        "name": "DBMS_Lab_Manual_-1&2.pdf",
+        "type": "FILE",
+        "apparent_bytes": 921092,
+        "allocated_bytes": 921600,
+        "inode": 118500965195195448,
+        "files": 0,
+        "subdirs": 0
+      },
+      {
+        "name": "ChatGPT Installer.exe",
+        "type": "FILE",
+        "apparent_bytes": 815136,
+        "allocated_bytes": 819200,
+        "inode": 5348024557661538,
+        "files": 0,
+        "subdirs": 0
+      },
+      {
+        "name": "Societal_Project_Review 0.pptx",
+        "type": "FILE",
+        "apparent_bytes": 790087,
+        "allocated_bytes": 790528,
+        "inode": 3096224744237444,
+        "files": 0,
+        "subdirs": 0
+      },
+      {
+        "name": "Societal_Project_Review_I.pptx",
+        "type": "FILE",
+        "apparent_bytes": 783136,
+        "allocated_bytes": 786432,
+        "inode": 23925373020544075,
+        "files": 0,
+        "subdirs": 0
+      },
+      {
+        "name": "Kr poster.pdf",
+        "type": "FILE",
+        "apparent_bytes": 537998,
+        "allocated_bytes": 540672,
+        "inode": 5348024557649423,
+        "files": 0,
+        "subdirs": 0
+      },
+      {
+        "name": "OBC Certificate_page-0001.jpg",
+        "type": "FILE",
+        "apparent_bytes": 515405,
+        "allocated_bytes": 516096,
+        "inode": 2251799813893611,
+        "files": 0,
+        "subdirs": 0
+      },
+      {
+        "name": "TANDAVA (2).jpg",
+        "type": "FILE",
+        "apparent_bytes": 481124,
+        "allocated_bytes": 483328,
+        "inode": 8162774325006847,
+        "files": 0,
+        "subdirs": 0
+      },
+      {
+        "name": "TANDAVA (1).jpg",
+        "type": "FILE",
+        "apparent_bytes": 481074,
+        "allocated_bytes": 483328,
+        "inode": 82753643152956339,
+        "files": 0,
+        "subdirs": 0
+      },
+      {
+        "name": "scan to register (1).jpg",
+        "type": "FILE",
+        "apparent_bytes": 479501,
+        "allocated_bytes": 483328,
+        "inode": 13229323905668744,
+        "files": 0,
+        "subdirs": 0
+      },
+      {
+        "name": "__ProvisionalGradeCard.pdf",
+        "type": "FILE",
+        "apparent_bytes": 474753,
+        "allocated_bytes": 475136,
+        "inode": 5910974511110228,
+        "files": 0,
+        "subdirs": 0
+      },
+      {
+        "name": "TANDAVA.jpg",
+        "type": "FILE",
+        "apparent_bytes": 472821,
+        "allocated_bytes": 475136,
+        "inode": 2251799814343405,
+        "files": 0,
+        "subdirs": 0
+      },
+      {
+        "name": "KR audition poster.jpg",
+        "type": "FILE",
+        "apparent_bytes": 469189,
+        "allocated_bytes": 471040,
+        "inode": 6755399441363762,
+        "files": 0,
+        "subdirs": 0
+      },
+      {
+        "name": "ilovepdf_pages-to-jpg (1).zip",
+        "type": "FILE",
+        "apparent_bytes": 444364,
+        "allocated_bytes": 446464,
+        "inode": 10977524091900470,
+        "files": 0,
+        "subdirs": 0
+      },
+      {
+        "name": "scan to register.jpg",
+        "type": "FILE",
+        "apparent_bytes": 439958,
+        "allocated_bytes": 442368,
+        "inode": 2251799814274707,
+        "files": 0,
+        "subdirs": 0
+      },
+      {
+        "name": "KANNADA RAJYOTSAVA.jpg",
+        "type": "FILE",
+        "apparent_bytes": 379243,
+        "allocated_bytes": 380928,
+        "inode": 7036874418028367,
+        "files": 0,
+        "subdirs": 0
+      },
+      {
+        "name": "DataAnalysis_certificate_updated.pdf",
+        "type": "FILE",
+        "apparent_bytes": 377656,
+        "allocated_bytes": 380928,
+        "inode": 9570149208519100,
+        "files": 0,
+        "subdirs": 0
+      },
+      {
+        "name": "Matlab curve.pdf",
+        "type": "FILE",
+        "apparent_bytes": 368702,
+        "allocated_bytes": 372736,
+        "inode": 83598068083085278,
+        "files": 0,
+        "subdirs": 0
+      },
+      {
+        "name": "Orange Cream and Pink Navratri Garba Night Invitation (1).jpg",
+        "type": "FILE",
+        "apparent_bytes": 349647,
+        "allocated_bytes": 352256,
+        "inode": 7599824371846803,
+        "files": 0,
+        "subdirs": 0
+      },
+      {
+        "name": "Orange Cream and Pink Navratri Garba Night Invitation.jpg",
+        "type": "FILE",
+        "apparent_bytes": 344602,
+        "allocated_bytes": 348160,
+        "inode": 10977524091868246,
+        "files": 0,
+        "subdirs": 0
+      },
+      {
+        "name": "Gemini_Generated_Image_7y4kak7y4kak7y4k.png",
+        "type": "FILE",
+        "apparent_bytes": 340942,
+        "allocated_bytes": 344064,
+        "inode": 2814749767461267,
+        "files": 0,
+        "subdirs": 0
+      },
+      {
+        "name": "WhatsApp Image 2026-10-10 at 8.09.39 PM (1).png",
+        "type": "FILE",
+        "apparent_bytes": 323371,
+        "allocated_bytes": 323584,
+        "inode": 1688849860861070,
+        "files": 0,
+        "subdirs": 0
+      },
+      {
+        "name": "WhatsApp Image 2026-10-10 at 8.09.39 PM.png",
+        "type": "FILE",
+        "apparent_bytes": 304527,
+        "allocated_bytes": 307200,
+        "inode": 21392098230021784,
+        "files": 0,
+        "subdirs": 0
+      },
+      {
+        "name": "Pink Illustrative Breast Cancer Awareness Poster.jpg",
+        "type": "FILE",
+        "apparent_bytes": 264049,
+        "allocated_bytes": 266240,
+        "inode": 6755399441453193,
+        "files": 0,
+        "subdirs": 0
+      },
+      {
+        "name": "Pink Illustrative Breast Cancer Awareness Poster (1).jpg",
+        "type": "FILE",
+        "apparent_bytes": 253101,
+        "allocated_bytes": 253952,
+        "inode": 42784196460045201,
+        "files": 0,
+        "subdirs": 0
+      },
+      {
+        "name": "Pink Illustrative Breast Cancer Awareness Poster (2).jpg",
+        "type": "FILE",
+        "apparent_bytes": 250366,
+        "allocated_bytes": 253952,
+        "inode": 32369622321754254,
+        "files": 0,
+        "subdirs": 0
+      },
+      {
+        "name": "download (3).jpg",
+        "type": "FILE",
+        "apparent_bytes": 169246,
+        "allocated_bytes": 172032,
+        "inode": 5348024557757799,
+        "files": 0,
+        "subdirs": 0
+      },
+      {
+        "name": "download (2).jpg",
+        "type": "FILE",
+        "apparent_bytes": 159638,
+        "allocated_bytes": 159744,
+        "inode": 3096224744473497,
+        "files": 0,
+        "subdirs": 0
+      },
+      {
+        "name": "my aadhaar card.pdf",
+        "type": "FILE",
+        "apparent_bytes": 159361,
+        "allocated_bytes": 159744,
+        "inode": 35184372089044112,
+        "files": 0,
+        "subdirs": 0
+      },
+      {
+        "name": "download (1).jpg",
+        "type": "FILE",
+        "apparent_bytes": 138885,
+        "allocated_bytes": 139264,
+        "inode": 34339947158904729,
+        "files": 0,
+        "subdirs": 0
+      },
+      {
+        "name": "164652444551f404d469a37d2524b1f5.png",
+        "type": "FILE",
+        "apparent_bytes": 99103,
+        "allocated_bytes": 102400,
+        "inode": 10977524091914210,
+        "files": 0,
+        "subdirs": 0
+      },
+      {
+        "name": "WhatsApp Image 2026-10-10 at 10.38.49 PM.png",
+        "type": "FILE",
+        "apparent_bytes": 77453,
+        "allocated_bytes": 77824,
+        "inode": 6755399441354599,
+        "files": 0,
+        "subdirs": 0
+      },
+      {
+        "name": "Kawaii Hello Kitty & Watermelon Slice Arrow.zip",
+        "type": "FILE",
+        "apparent_bytes": 69702,
+        "allocated_bytes": 73728,
+        "inode": 13229323905576740,
+        "files": 0,
+        "subdirs": 0
+      },
+      {
+        "name": "1755240883039-f2858ab0-b3e9-43e6-8c39-c0786b49e4af.png",
+        "type": "FILE",
+        "apparent_bytes": 69270,
+        "allocated_bytes": 69632,
+        "inode": 50946970784769657,
+        "files": 0,
+        "subdirs": 0
+      },
+      {
+        "name": "2026-27 exam fee receipt.pdf",
+        "type": "FILE",
+        "apparent_bytes": 57732,
+        "allocated_bytes": 61440,
+        "inode": 16325548649444654,
+        "files": 0,
+        "subdirs": 0
+      },
+      {
+        "name": "ilovepdf_pages-to-jpg.zip",
+        "type": "FILE",
+        "apparent_bytes": 46166,
+        "allocated_bytes": 49152,
+        "inode": 19421773393237641,
+        "files": 0,
+        "subdirs": 0
+      },
+      {
+        "name": "rota black logo.png",
+        "type": "FILE",
+        "apparent_bytes": 42622,
+        "allocated_bytes": 45056,
+        "inode": 14073748835666343,
+        "files": 0,
+        "subdirs": 0
+      },
+      {
+        "name": "Microsoft.Management.Deployment.winmd",
+        "type": "FILE",
+        "apparent_bytes": 31648,
+        "allocated_bytes": 32768,
+        "inode": 14355223812406873,
+        "files": 0,
+        "subdirs": 0
+      },
+      {
+        "name": "kr auditions qrcode (2).png",
+        "type": "FILE",
+        "apparent_bytes": 30325,
+        "allocated_bytes": 32768,
+        "inode": 11258999068692451,
+        "files": 0,
+        "subdirs": 0
+      },
+      {
+        "name": "kr auditions qrcode.png",
+        "type": "FILE",
+        "apparent_bytes": 30312,
+        "allocated_bytes": 32768,
+        "inode": 3377699720708173,
+        "files": 0,
+        "subdirs": 0
+      },
+      {
+        "name": "kr auditions qrcode (1).png",
+        "type": "FILE",
+        "apparent_bytes": 30000,
+        "allocated_bytes": 32768,
+        "inode": 20829148276803452,
+        "files": 0,
+        "subdirs": 0
+      },
+      {
+        "name": "My_QR_Code_1-1024.png",
+        "type": "FILE",
+        "apparent_bytes": 29953,
+        "allocated_bytes": 32768,
+        "inode": 4503599627520555,
+        "files": 0,
+        "subdirs": 0
+      },
+      {
+        "name": "#pixel.jpg",
+        "type": "FILE",
+        "apparent_bytes": 19951,
+        "allocated_bytes": 20480,
+        "inode": 4222124651014776,
+        "files": 0,
+        "subdirs": 0
+      },
+      {
+        "name": "movie-watchlist.zip",
+        "type": "FILE",
+        "apparent_bytes": 15287,
+        "allocated_bytes": 16384,
+        "inode": 5629499534569703,
+        "files": 0,
+        "subdirs": 0
+      },
+      {
+        "name": "download.jpg",
+        "type": "FILE",
+        "apparent_bytes": 14455,
+        "allocated_bytes": 16384,
+        "inode": 5910974511161416,
+        "files": 0,
+        "subdirs": 0
+      },
+      {
+        "name": "chintaron-font.zip",
+        "type": "FILE",
+        "apparent_bytes": 10258,
+        "allocated_bytes": 12288,
+        "inode": 8444249301781880,
+        "files": 0,
+        "subdirs": 0
+      },
+      {
+        "name": "Microsoft.Services.Store.winmd",
+        "type": "FILE",
+        "apparent_bytes": 5120,
+        "allocated_bytes": 8192,
+        "inode": 5629499534396794,
+        "files": 0,
+        "subdirs": 0
+      },
+      {
+        "name": "desktop.ini",
+        "type": "FILE",
+        "apparent_bytes": 282,
+        "allocated_bytes": 4096,
+        "inode": 844424930141091,
+        "files": 0,
+        "subdirs": 0
+      },
+      {
+        "name": "Quick Share",
+        "type": "DIR ",
+        "apparent_bytes": 0,
+        "allocated_bytes": 0,
+        "inode": 8725724278134065,
+        "files": 0,
+        "subdirs": 0
+      },
+      {
+        "name": "SOLIDWORKS Downloads",
+        "type": "DIR ",
+        "apparent_bytes": 0,
+        "allocated_bytes": 0,
+        "inode": 11540474045339890,
+        "files": 0,
+        "subdirs": 0
+      }
+    ]
+  }

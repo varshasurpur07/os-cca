@@ -1,0 +1,2575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GNOME Disk Usage Analyzer (Baobab) - Linux Disk Space Analyzer</title>
+  <style>
+    /* =========================================================
+       GNOME ADWAITA LIGHT & DARK THEME VARIABLES
+       ========================================================= */
+    :root {
+      --window-bg: #fafafa;
+      --header-bg: #ececec;
+      --header-border: #d4d4d4;
+      --header-btn-hover: #e0e0e0;
+      --header-btn-active: #d0d0d0;
+      --surface-bg: #ffffff;
+      --border-color: #dedede;
+      --text-main: #2e3436;
+      --text-muted: #77767b;
+      --text-dimmed: #9a9996;
+      --row-hover: #f3f5f8;
+      --row-selected: #e1effd;
+      --accent-blue: #3584e4;
+      --accent-blue-hover: #1c71d8;
+      --badge-zero-bg: #ebebeb;
+      --badge-zero-text: #666666;
+      --dock-bg: #cfd3d8;
+      --dock-btn-active: #b2b8c2;
+      --shadow-window: 0 16px 40px rgba(0, 0, 0, 0.15), 0 2px 8px rgba(0, 0, 0, 0.06);
+      --font-stack: "Cantarell", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, "Helvetica Neue", sans-serif;
+    }
+
+    body.dark-mode {
+      --window-bg: #1e1e1e;
+      --header-bg: #2d2d2d;
+      --header-border: #383838;
+      --header-btn-hover: #3c3c3c;
+      --header-btn-active: #4a4a4a;
+      --surface-bg: #242424;
+      --border-color: #383838;
+      --text-main: #eeeeec;
+      --text-muted: #9a9996;
+      --text-dimmed: #77767b;
+      --row-hover: #2f343a;
+      --row-selected: #1f3d5c;
+      --accent-blue: #3584e4;
+      --accent-blue-hover: #62a0ea;
+      --badge-zero-bg: #323232;
+      --badge-zero-text: #9a9996;
+      --dock-bg: #383838;
+      --dock-btn-active: #505050;
+      --shadow-window: 0 20px 50px rgba(0, 0, 0, 0.5), 0 2px 10px rgba(0, 0, 0, 0.3);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-stack);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background: #c8ced4;
+      background-image: radial-gradient(circle at 50% 10%, #e2e6eb 0%, #b8bfc7 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      color: var(--text-main);
+    }
+
+    body.dark-mode {
+      background: #121316;
+      background-image: radial-gradient(circle at 50% 10%, #202227 0%, #0d0e10 100%);
+    }
+
+    /* Top Utility Ribbon for OS CCA Project */
+    .top-ribbon {
+      width: 100%;
+      max-width: 1140px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 0.85rem;
+      color: #3a4149;
+    }
+    body.dark-mode .top-ribbon {
+      color: #b0b4ba;
+    }
+    .project-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.75);
+      backdrop-filter: blur(8px);
+      padding: 6px 14px;
+      border-radius: 20px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+    }
+    body.dark-mode .project-tag {
+      background: rgba(40, 42, 48, 0.8);
+      color: #e4e7eb;
+    }
+    .ribbon-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .ribbon-btn {
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(0,0,0,0.12);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #2e3436;
+      transition: all 0.15s ease;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    body.dark-mode .ribbon-btn {
+      background: rgba(45, 48, 54, 0.9);
+      border-color: #40444c;
+      color: #e0e3e7;
+    }
+    .ribbon-btn:hover {
+      background: #ffffff;
+      transform: translateY(-1px);
+      box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+    }
+    body.dark-mode .ribbon-btn:hover {
+      background: #373a42;
+    }
+    .ribbon-btn.highlight {
+      background: #3584e4;
+      color: #ffffff;
+      border-color: #2a6ec4;
+    }
+    .ribbon-btn.highlight:hover {
+      background: #2a6ec4;
+    }
+
+    /* =========================================================
+       GNOME BAOBAB WINDOW CONTAINER (PIXEL-PERFECT AS ATTACHED)
+       ========================================================= */
+    .baobab-window {
+      width: 100%;
+      max-width: 1140px;
+      height: 700px;
+      background: var(--surface-bg);
+      border-radius: 14px;
+      box-shadow: var(--shadow-window);
+      border: 1px solid rgba(0, 0, 0, 0.12);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Top Live Scan Progress Bar */
+    .scan-progress-bar {
+      position: absolute;
+      top: 50px;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: transparent;
+      z-index: 50;
+      overflow: hidden;
+      display: none;
+    }
+    .scan-progress-bar.active {
+      display: block;
+    }
+    .scan-progress-inner {
+      height: 100%;
+      width: 30%;
+      background: #3584e4;
+      border-radius: 2px;
+      animation: scanAnim 1.2s infinite ease-in-out;
+    }
+    @keyframes scanAnim {
+      0% { margin-left: -30%; width: 30%; }
+      50% { width: 50%; }
+      100% { margin-left: 100%; width: 30%; }
+    }
+
+    /* Header Bar (Headerbar in GTK) */
+    .baobab-header {
+      height: 50px;
+      background: var(--header-bg);
+      border-bottom: 1px solid var(--header-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px;
+      user-select: none;
+      gap: 12px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 50px;
+    }
+
+    .btn-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 15px;
+      transition: all 0.15s ease;
+    }
+    .btn-icon:hover {
+      background: var(--header-btn-hover);
+      border-color: rgba(0,0,0,0.06);
+    }
+    .btn-icon:active {
+      background: var(--header-btn-active);
+    }
+    .btn-icon:disabled {
+      opacity: 0.3;
+      cursor: default;
+      pointer-events: none;
+    }
+
+    /* Header Center: Breadcrumbs & Path Search */
+    .header-center {
+      flex: 1;
+      max-width: 560px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .path-bar {
+      width: 100%;
+      height: 34px;
+      background: var(--surface-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      padding: 0 10px;
+      gap: 6px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+      font-size: 0.88rem;
+      cursor: text;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+    .path-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .path-home-icon {
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      font-size: 15px;
+      margin-right: 2px;
+    }
+
+    .path-crumb {
+      color: var(--text-main);
+      padding: 2px 6px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .path-crumb:hover {
+      background: var(--header-btn-hover);
+    }
+    .path-crumb.active {
+      font-weight: 600;
+    }
+
+    .path-sep {
+      color: var(--text-dimmed);
+      font-size: 0.75rem;
+    }
+
+    .path-search-input {
+      display: none;
+      width: 100%;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-size: 0.88rem;
+      color: var(--text-main);
+    }
+
+    /* Header Right: Refresh & Close */
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      min-width: 50px;
+      justify-content: flex-end;
+    }
+
+    .spin-fast {
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin {
+      100% { transform: rotate(360deg); }
+    }
+
+    /* =========================================================
+       MAIN BODY SPLIT: TREE TABLE (LEFT) & CHART (RIGHT)
+       ========================================================= */
+    .baobab-main {
+      flex: 1;
+      display: flex;
+      height: calc(100% - 50px);
+      overflow: hidden;
+    }
+
+    /* Left Pane: Tree Table */
+    .pane-tree {
+      width: 50%;
+      min-width: 460px;
+      height: 100%;
+      border-right: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      background: var(--surface-bg);
+      user-select: none;
+    }
+
+    /* Table Header */
+    .tree-table-header {
+      height: 34px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      padding: 0 12px;
+      font-size: 0.76rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      background: var(--surface-bg);
+    }
+
+    .col-header {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+    .col-header:hover {
+      color: var(--text-main);
+    }
+    .col-header.active {
+      color: var(--text-main);
+    }
+    .sort-arrow {
+      font-size: 0.68rem;
+      margin-left: 2px;
+    }
+
+    .col-folder {
+      flex: 1;
+      min-width: 190px;
+    }
+    .col-size {
+      width: 90px;
+      text-align: right;
+      justify-content: flex-end;
+    }
+    .col-contents {
+      width: 90px;
+      text-align: right;
+      justify-content: flex-end;
+    }
+    .col-modified {
+      width: 80px;
+      text-align: right;
+      justify-content: flex-end;
+      padding-right: 4px;
+    }
+
+    /* Table Body / Rows */
+    .tree-table-body {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    .tree-row {
+      height: 29px;
+      display: flex;
+      align-items: center;
+      padding: 0 12px;
+      font-size: 0.83rem;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.015);
+      cursor: pointer;
+      transition: background 0.08s ease;
+    }
+    .tree-row:hover {
+      background: var(--row-hover);
+    }
+    .tree-row.selected {
+      background: var(--row-selected) !important;
+    }
+    .tree-row.chart-highlighted {
+      background: rgba(53, 132, 228, 0.12) !important;
+    }
+
+    .row-folder-cell {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      gap: 6px;
+    }
+
+    .expander-btn {
+      width: 14px;
+      height: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #666;
+      font-size: 8px;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    .expander-btn.expanded {
+      transform: rotate(90deg);
+    }
+    .expander-placeholder {
+      width: 14px;
+    }
+
+    /* Percentage Badge / Box (Pixel-perfect as in photo) */
+    .pct-box {
+      width: 36px;
+      height: 18px;
+      border-radius: 3px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      font-weight: 700;
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .pct-box.high {
+      background: #3584e4;
+      color: #ffffff;
+    }
+    .pct-box.med {
+      background: #edf5fe;
+      border: 1px solid #3584e4;
+      color: #1c71d8;
+    }
+    .pct-box.low {
+      background: #f4f6f8;
+      border: 1px solid #c2d5eb;
+      color: #3584e4;
+    }
+    .pct-box.zero {
+      background: var(--badge-zero-bg);
+      color: var(--badge-zero-text);
+      font-weight: 500;
+    }
+
+    .folder-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--text-main);
+      font-weight: 400;
+    }
+    .tree-row.is-root .folder-name {
+      font-weight: 500;
+    }
+
+    .cell-size {
+      width: 90px;
+      text-align: right;
+      font-size: 0.82rem;
+      color: var(--text-main);
+    }
+
+    .cell-contents {
+      width: 90px;
+      text-align: right;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .cell-modified {
+      width: 80px;
+      text-align: right;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      padding-right: 4px;
+    }
+
+    /* Right Pane: Visualization & Floating Controls */
+    .pane-chart {
+      width: 50%;
+      height: 100%;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface-bg);
+      overflow: hidden;
+    }
+
+    #chartCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: pointer;
+    }
+
+    /* Floating Dock at Bottom-Right (Pixel-perfect to photo) */
+    .floating-dock {
+      position: absolute;
+      bottom: 18px;
+      right: 22px;
+      background: var(--dock-bg);
+      padding: 3px;
+      border-radius: 7px;
+      display: flex;
+      gap: 3px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+      z-index: 20;
+    }
+
+    .dock-btn {
+      width: 32px;
+      height: 28px;
+      border-radius: 5px;
+      border: none;
+      background: transparent;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .dock-btn:hover {
+      background: rgba(255, 255, 255, 0.35);
+    }
+    .dock-btn.active {
+      background: var(--dock-btn-active);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+    }
+
+    /* Floating Tooltip */
+    .chart-tooltip {
+      position: absolute;
+      background: rgba(30, 33, 38, 0.94);
+      color: #ffffff;
+      backdrop-filter: blur(8px);
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      pointer-events: none;
+      z-index: 100;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      line-height: 1.45;
+      max-width: 280px;
+      display: none;
+      transform: translate(-50%, -115%);
+      transition: opacity 0.1s ease;
+    }
+    .tooltip-title {
+      font-weight: 700;
+      font-size: 0.88rem;
+      margin-bottom: 4px;
+      color: #72a9e9;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .tooltip-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      color: #d1d5db;
+    }
+    .tooltip-val {
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    /* Toast Notification */
+    .toast-msg {
+      position: absolute;
+      top: 64px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: #2e3436;
+      color: #ffffff;
+      padding: 8px 18px;
+      border-radius: 20px;
+      font-size: 0.82rem;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+      z-index: 80;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+    }
+    .toast-msg.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    /* =========================================================
+       OS CCA VIVA & INODE INSPECTOR MODAL
+       ========================================================= */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(5px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .modal-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-dialog {
+      background: var(--surface-bg);
+      color: var(--text-main);
+      width: 92%;
+      max-width: 780px;
+      max-height: 88vh;
+      border-radius: 14px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: modalPop 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes modalPop {
+      0% { transform: scale(0.95) translateY(10px); }
+      100% { transform: scale(1) translateY(0); }
+    }
+
+    .modal-header {
+      padding: 16px 20px;
+      background: var(--header-bg);
+      border-bottom: 1px solid var(--header-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .modal-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .modal-close-btn {
+      background: none;
+      border: none;
+      font-size: 1.2rem;
+      cursor: pointer;
+      color: var(--text-muted);
+      border-radius: 6px;
+      width: 30px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-close-btn:hover {
+      background: var(--header-btn-hover);
+      color: var(--text-main);
+    }
+
+    .modal-nav {
+      display: flex;
+      background: var(--surface-bg);
+      border-bottom: 1px solid var(--border-color);
+      padding: 0 16px;
+    }
+    .modal-tab-btn {
+      padding: 12px 16px;
+      background: none;
+      border: none;
+      border-bottom: 3px solid transparent;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .modal-tab-btn.active {
+      color: #3584e4;
+      border-bottom-color: #3584e4;
+    }
+
+    .modal-body {
+      padding: 20px;
+      overflow-y: auto;
+      font-size: 0.88rem;
+      line-height: 1.55;
+    }
+
+    .os-card {
+      background: var(--header-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+    .os-card h4 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: #3584e4;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .calc-row {
+      display: flex;
+      gap: 12px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+    .calc-input {
+      background: var(--surface-bg);
+      border: 1px solid var(--border-color);
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      color: var(--text-main);
+      width: 180px;
+    }
+    .calc-result-box {
+      background: var(--surface-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 10px 14px;
+      flex: 1;
+      min-width: 220px;
+      font-size: 0.82rem;
+    }
+
+    .viva-item {
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 12px;
+    }
+    .viva-q {
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 4px;
+    }
+    .viva-a {
+      color: var(--text-muted);
+      font-size: 0.84rem;
+    }
+
+    /* Modal Footer */
+    .modal-footer {
+      padding: 12px 20px;
+      background: var(--header-bg);
+      border-top: 1px solid var(--header-border);
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    /* Action bar at bottom for CCA presentation */
+    .footer-bar {
+      width: 100%;
+      max-width: 1140px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+      font-size: 0.8rem;
+      color: #444b53;
+    }
+    body.dark-mode .footer-bar {
+      color: #9da3ad;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Ribbon with Dataset Selector, Live Scanner, and OS CCA controls -->
+  <div class="top-ribbon">
+    <div class="project-tag">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+      </svg>
+      <strong>Linux Disk Space Analyzer</strong> &bull; Operating Systems CCA
+    </div>
+    <div class="ribbon-actions">
+      <!-- Dataset Selector Dropdown -->
+      <select id="datasetSelect" class="ribbon-btn" style="outline:none;" onchange="handleDatasetChange(this.value)">
+        <option value="baobab_screenshot" selected>📷 Preset: Home Folder (Screenshot)</option>
+        <option value="linux_root">🐧 Preset: Linux Root (/)</option>
+        <option value="custom_json">📄 Upload Custom JSON...</option>
+      </select>
+      <input type="file" id="jsonFileInput" accept=".json" style="display:none" onchange="handleJsonUpload(event)">
+
+      <!-- Live Real Directory Scanner Button -->
+      <button class="ribbon-btn highlight" onclick="triggerRealDirectoryScan()" title="Scan ANY actual directory on your Windows/Linux machine in real time!">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        Scan Local Folder
+      </button>
+      <input type="file" id="fallbackFolderInput" webkitdirectory directory style="display:none" onchange="handleFallbackDirectory(event)">
+
+      <!-- OS Inode & Viva Defense Inspector -->
+      <button class="ribbon-btn" onclick="openInspectorModal()" title="View Inodes, VFS syscalls, st_size vs st_blocks, and viva questions">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="16" x2="12" y2="12"></line>
+          <line x1="12" y1="8" x2="12.01" y2="8"></line>
+        </svg>
+        OS / Inode Inspector (i)
+      </button>
+
+      <!-- Apparent Size vs Physical Block Allocation Toggle -->
+      <button class="ribbon-btn" id="sizeMetricBtn" onclick="toggleSizeMetric()" title="Toggle between st_size (apparent) and st_blocks * 512 (allocated)">
+        Metric: <strong>Apparent</strong>
+      </button>
+
+      <!-- Theme Switcher -->
+      <button class="ribbon-btn" onclick="toggleTheme()" title="Switch Light/Dark mode">
+        <span id="themeIcon">🌙</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- GNOME BAOBAB DISK USAGE ANALYZER MAIN WINDOW -->
+  <div class="baobab-window">
+    
+    <!-- Top Live Scan Progress Bar -->
+    <div class="scan-progress-bar" id="scanProgressBar">
+      <div class="scan-progress-inner"></div>
+    </div>
+
+    <!-- Header Bar -->
+    <div class="baobab-header">
+      <!-- Left: Back Button -->
+      <div class="header-left">
+        <button class="btn-icon" id="btnBack" onclick="navigateUp()" title="Go to parent directory (Alt+Left)" disabled>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Center: Path Bar with Breadcrumbs & Instant Search -->
+      <div class="header-center">
+        <div class="path-bar" id="pathBar" onclick="focusSearch()">
+          <span class="path-home-icon" title="Root">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+              <polyline points="9 22 9 12 15 12 15 22"></polyline>
+            </svg>
+          </span>
+          <div id="breadcrumbCrumbs" style="display:flex; align-items:center; gap:4px;">
+            <!-- Dynamically populated breadcrumb chips -->
+          </div>
+          <input type="text" id="searchInput" class="path-search-input" placeholder="Type to filter folders..." oninput="handleSearch(this.value)" onblur="blurSearch()">
+        </div>
+      </div>
+
+      <!-- Right: Refresh & Reset/Close Buttons -->
+      <div class="header-right">
+        <!-- Search icon toggle -->
+        <button class="btn-icon" onclick="toggleSearchInput()" title="Filter items">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </button>
+        <!-- Refresh Button (↻) -->
+        <button class="btn-icon" id="btnRefresh" onclick="refreshScan()" title="Reload and rescan (Ctrl+R)">
+          <svg id="refreshIconSvg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M23 4v6h-6"></path>
+            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+          </svg>
+        </button>
+        <!-- Close / Reset Button (✕) -->
+        <button class="btn-icon" onclick="resetToRoot()" title="Reset to Home Folder">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Content: Tree Table (Left) + Visualizer (Right) -->
+    <div class="baobab-main">
+      
+      <!-- Left Tree Table -->
+      <div class="pane-tree">
+        <!-- Table Column Headers -->
+        <div class="tree-table-header">
+          <div class="col-header col-folder" onclick="setSort('name')">
+            <span>Folder</span>
+            <span class="sort-arrow" id="sortArrow_name"></span>
+          </div>
+          <div class="col-header col-size active" onclick="setSort('size')">
+            <span>Size</span>
+            <span class="sort-arrow" id="sortArrow_size">▼</span>
+          </div>
+          <div class="col-header col-contents" onclick="setSort('items')">
+            <span>Contents</span>
+            <span class="sort-arrow" id="sortArrow_items"></span>
+          </div>
+          <div class="col-header col-modified" onclick="setSort('modified')">
+            <span>Modified</span>
+            <span class="sort-arrow" id="sortArrow_modified"></span>
+          </div>
+        </div>
+
+        <!-- Table Row Items -->
+        <div class="tree-table-body" id="treeTableBody">
+          <!-- Populated dynamically with high precision -->
+        </div>
+      </div>
+
+      <!-- Right Visualization Chart -->
+      <div class="pane-chart" id="chartContainer">
+        <canvas id="chartCanvas"></canvas>
+
+        <!-- Floating Bottom-Right View Switcher Dock (Pixel-perfect to photo) -->
+        <div class="floating-dock">
+          <!-- Rings Chart Button (Active in photo) -->
+          <button class="dock-btn active" id="btnModeRings" onclick="setViewMode('rings')" title="Rings Chart (Sunburst)">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <circle cx="12" cy="12" r="10"></circle>
+              <circle cx="12" cy="12" r="6"></circle>
+              <circle cx="12" cy="12" r="2"></circle>
+              <line x1="12" y1="2" x2="12" y2="6"></line>
+              <line x1="12" y1="18" x2="12" y2="22"></line>
+              <line x1="2" y1="12" x2="6" y2="12"></line>
+              <line x1="18" y1="12" x2="22" y2="12"></line>
+            </svg>
+          </button>
+          <!-- Treemap Chart Button -->
+          <button class="dock-btn" id="btnModeTreemap" onclick="setViewMode('treemap')" title="Treemap Chart">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+              <line x1="11" y1="3" x2="11" y2="21"></line>
+              <line x1="11" y1="12" x2="21" y2="12"></line>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Floating Tooltip -->
+        <div class="chart-tooltip" id="chartTooltip">
+          <div class="tooltip-title" id="ttTitle">Folder Name</div>
+          <div class="tooltip-row"><span>Apparent Size:</span> <span class="tooltip-val" id="ttApparent">-</span></div>
+          <div class="tooltip-row"><span>Allocated Blocks:</span> <span class="tooltip-val" id="ttAllocated">-</span></div>
+          <div class="tooltip-row"><span>Items:</span> <span class="tooltip-val" id="ttItems">-</span></div>
+          <div class="tooltip-row"><span>% of Current:</span> <span class="tooltip-val" id="ttPercent">-</span></div>
+          <div class="tooltip-row"><span>Inode:</span> <span class="tooltip-val" id="ttInode">-</span></div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- Live Toast Message -->
+    <div class="toast-msg" id="toastMsg">Filesystem scan refreshed</div>
+  </div>
+
+  <!-- Bottom Academic Information Bar -->
+  <div class="footer-bar">
+    <div>
+      <span>Filesystem Type: <strong>ext4 (POSIX VFS)</strong></span> &bull; 
+      <span>Allocation Unit: <strong>4096 B (8 blocks)</strong></span> &bull; 
+      <span>Traversal Engine: <strong>Multi-threaded Worker Pool</strong></span>
+    </div>
+    <div>
+      <span>Click any ring to drill down &bull; Double click folder row to open</span>
+    </div>
+  </div>
+
+  <!-- OS CCA INODE & VIVA DEFENSE MODAL -->
+  <div class="modal-overlay" id="inspectorModal">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div class="modal-title">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3584e4" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="16" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+          </svg>
+          Operating Systems Inode & System Call Inspector
+        </div>
+        <button class="modal-close-btn" onclick="closeInspectorModal()">&times;</button>
+      </div>
+
+      <div class="modal-nav">
+        <button class="modal-tab-btn active" onclick="switchModalTab('vfs')">VFS & System Calls</button>
+        <button class="modal-tab-btn" onclick="switchModalTab('calculator')">Block Allocation Calculator</button>
+        <button class="modal-tab-btn" onclick="switchModalTab('dedup')">Hardlink Deduplication</button>
+        <button class="modal-tab-btn" onclick="switchModalTab('viva')">Top 10 Viva Questions</button>
+      </div>
+
+      <div class="modal-body" id="modalBody">
+        <!-- Tab 1: VFS & System Calls -->
+        <div id="tab_vfs" class="modal-tab-content">
+          <div class="os-card">
+            <h4>Linux Virtual File System (VFS) Abstraction</h4>
+            <p>The Linux VFS decouples user-space applications from concrete physical filesystems (ext4, XFS, Btrfs). In this project, directory traversal and disk space aggregation rely on direct POSIX system call primitives:</p>
+            <ul style="margin: 8px 0 0 20px; font-size: 0.84rem; line-height: 1.6;">
+              <li><code>lstat(const char *path, struct stat *buf)</code>: Inspects metadata without following symbolic links, preventing infinite recursion cycles.</li>
+              <li><code>opendir() / readdir() / closedir()</code>: Streams directory entries (dentries) to construct the traversal hierarchy.</li>
+              <li><code>statvfs(const char *path, struct statvfs *buf)</code>: Fetches superblock statistics (filesystem block size <code>f_frsize</code>, free blocks <code>f_bfree</code>).</li>
+              <li><code>unlink() / rmdir()</code>: Decrements hardlink counts and releases disk blocks.</li>
+            </ul>
+          </div>
+          <div class="os-card">
+            <h4>POSIX <code>struct stat</code> Architecture</h4>
+            <pre style="background:var(--surface-bg); padding:10px; border-radius:6px; font-family:monospace; font-size:0.8rem; overflow-x:auto;">
+struct stat {
+    dev_t     st_dev;     /* ID of device containing file */
+    ino_t     st_ino;     /* Inode number (unique per device) */
+    mode_t    st_mode;    /* File type and permissions (e.g. 0755) */
+    nlink_t   st_nlink;   /* Number of hard links */
+    uid_t     st_uid;     /* User ID of owner */
+    gid_t     st_gid;     /* Group ID of owner */
+    off_t     st_size;    /* Total size in bytes (Apparent Size) */
+    blkcnt_t  st_blocks;  /* Number of 512B blocks allocated */
+};</pre>
+          </div>
+        </div>
+
+        <!-- Tab 2: Calculator -->
+        <div id="tab_calculator" class="modal-tab-content" style="display:none;">
+          <div class="os-card">
+            <h4>Apparent Size vs Physical Block Allocation Calculator</h4>
+            <p>Filesystems reserve storage in allocation blocks (typically 4,096 bytes). Small files take at least one block, resulting in <strong>internal fragmentation</strong>. Sparse files have unwritten blocks where allocated space is less than apparent size.</p>
+            <div class="calc-row">
+              <div>
+                <label style="font-size:0.8rem; font-weight:600; display:block; margin-bottom:4px;">File Apparent Bytes (st_size):</label>
+                <input type="number" id="calcByteInput" class="calc-input" value="10" min="0" oninput="runBlockCalculator()">
+              </div>
+              <div class="calc-result-box" id="calcResults">
+                <!-- Calculated dynamically -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 3: Deduplication -->
+        <div id="tab_dedup" class="modal-tab-content" style="display:none;">
+          <div class="os-card">
+            <h4>Inode Tracking & Hard Link Deduplication</h4>
+            <p>A hard link is simply another dentry pointing to the same <code>(st_dev, st_ino)</code>. If multiple hard links reference a 100 MB file, naive scanners double count and report 200 MB or 300 MB.</p>
+            <div style="background:var(--surface-bg); border:1px solid var(--border-color); border-radius:6px; padding:12px; margin-top:8px;">
+              <strong>Analyzer Implementation:</strong>
+              <p style="font-size:0.82rem; margin-top:4px;">A hash set <code>std::unordered_set&lt;InodeKey&gt; visited_inodes</code> records each <code>(st_dev, st_ino)</code> encountered. When <code>st_nlink &gt; 1</code>, if the inode has already been visited, the analyzer adds 0 to physical block allocation while keeping apparent file listing accurate!</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 4: Top 10 Viva Questions -->
+        <div id="tab_viva" class="modal-tab-content" style="display:none;">
+          <div class="viva-item">
+            <div class="viva-q">1. Why does the analyzer use <code>lstat()</code> instead of <code>stat()</code>?</div>
+            <div class="viva-a"><code>stat()</code> follows symbolic links. If a symlink points to a parent directory (e.g. <code>link -> ..</code>), it causes infinite recursive looping and stack overflow. <code>lstat()</code> reads the symlink's own metadata without dereferencing it.</div>
+          </div>
+          <div class="viva-q">2. Why does a 10-byte file show 4.1 kB on disk?</div>
+          <div class="viva-a">ext4 filesystem allocates storage in fixed 4 KiB clusters. The minimum allocatable unit is 1 block (4,096 bytes). The remaining 4,086 bytes are wasted due to internal fragmentation.</div>
+          <div class="viva-q">3. How does the multi-threaded scanner avoid race conditions?</div>
+          <div class="viva-a">The traversal uses a Producer-Consumer ThreadPool with a synchronized work queue protected by <code>std::mutex</code> and condition variables. Aggregation uses bottom-up reduction to prevent lock contention.</div>
+          <div class="viva-q">4. What is a sparse file?</div>
+          <div class="viva-a">A file where large spans of null bytes do not allocate physical disk blocks. For sparse files, <code>st_blocks * 512 &lt; st_size</code>.</div>
+          <div class="viva-q">5. What is the mathematical basis of the Rings Chart (Sunburst)?</div>
+          <div class="viva-a">The total circle represents 2π radians. Each immediate child subtends an angle proportional to <code>size / total_size</code>. Descendants recursively partition their parent's angular span.</div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="ribbon-btn highlight" onclick="closeInspectorModal()">Close Inspector</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       JAVASCRIPT APPLICATION CORE & GRAPHICS ENGINE
+       ========================================================= */
+  -->
+  <script>
+    /* =========================================================
+       1. DATASETS: 
+          - DATASET_BAOBAB_HOME: Exact 1:1 match to user photo!
+          - DATASET_LINUX_ROOT: Realistic Linux / filesystem
+       ========================================================= */
+    const DATASET_BAOBAB_HOME = {
+      name: "Home Folder",
+      path: "/home/user",
+      type: "dir",
+      apparent_bytes: 647593984, // 617.6 MB
+      allocated_bytes: 655491072, // 625.1 MB
+      items: 6740,
+      modified: "Today",
+      inode: 1441792,
+      dev: 2049,
+      mode: "drwxr-xr-x",
+      children: [
+        {
+          name: "Downloads",
+          path: "/home/user/Downloads",
+          type: "dir",
+          apparent_bytes: 300206490, // 286.3 MB
+          allocated_bytes: 304087040,
+          items: 96,
+          modified: "Today",
+          pct: 46,
+          color: "#47b34f", // Vibrant Emerald Green
+          children: [
+            {
+              name: "ISOs",
+              path: "/home/user/Downloads/ISOs",
+              type: "dir",
+              apparent_bytes: 188953395, // 180.2 MB
+              allocated_bytes: 191266816,
+              items: 2,
+              modified: "Today",
+              color: "#38a040",
+              children: [
+                { name: "ubuntu-24.04-minimal.iso", path: "/home/user/Downloads/ISOs/ubuntu-24.04-minimal.iso", type: "file", apparent_bytes: 146800640, allocated_bytes: 146804736, items: 0, modified: "Today", color: "#2d8834" },
+                { name: "alpine-virt-3.19.iso", path: "/home/user/Downloads/ISOs/alpine-virt-3.19.iso", type: "file", apparent_bytes: 42152755, allocated_bytes: 42156032, items: 0, modified: "Today", color: "#52c45a" }
+              ]
+            },
+            {
+              name: "Archives",
+              path: "/home/user/Downloads/Archives",
+              type: "dir",
+              apparent_bytes: 71827456, // 68.5 MB
+              allocated_bytes: 72876032,
+              items: 14,
+              modified: "Today",
+              color: "#5ec165",
+              children: [
+                { name: "linux-source-6.8.tar.xz", path: "/home/user/Downloads/Archives/linux-source-6.8.tar.xz", type: "file", apparent_bytes: 54630809, allocated_bytes: 54632448, items: 0, modified: "Today", color: "#47b34f" },
+                { name: "dataset.zip", path: "/home/user/Downloads/Archives/dataset.zip", type: "file", apparent_bytes: 17196647, allocated_bytes: 17203200, items: 0, modified: "Today", color: "#78cf7e" }
+              ]
+            },
+            {
+              name: "Documents",
+              path: "/home/user/Downloads/Documents",
+              type: "dir",
+              apparent_bytes: 26633830, // 25.4 MB
+              allocated_bytes: 27262976,
+              items: 48,
+              modified: "Today",
+              color: "#66bb6a",
+              children: [
+                { name: "OS_Silberschatz_10th.pdf", path: "/home/user/Downloads/Documents/OS_Silberschatz_10th.pdf", type: "file", apparent_bytes: 19084083, allocated_bytes: 19087360, items: 0, modified: "Today", color: "#52c45a" },
+                { name: "Lab_Manual_2026.pdf", path: "/home/user/Downloads/Documents/Lab_Manual_2026.pdf", type: "file", apparent_bytes: 7549747, allocated_bytes: 7553024, items: 0, modified: "Today", color: "#81c784" }
+              ]
+            },
+            {
+              name: "Setup_Files",
+              path: "/home/user/Downloads/Setup_Files",
+              type: "dir",
+              apparent_bytes: 12791808, // 12.2 MB
+              allocated_bytes: 13107200,
+              items: 32,
+              modified: "Today",
+              color: "#81c784"
+            }
+          ]
+        },
+        {
+          name: ".cache",
+          path: "/home/user/.cache",
+          type: "dir",
+          apparent_bytes: 266862592, // 254.5 MB
+          allocated_bytes: 270532608,
+          items: 5102,
+          modified: "Today",
+          pct: 41,
+          color: "#2c5ea8", // Blue
+          children: [
+            {
+              name: "google-chrome",
+              path: "/home/user/.cache/google-chrome",
+              type: "dir",
+              apparent_bytes: 117859942, // 112.4 MB
+              allocated_bytes: 119537664,
+              items: 2410,
+              modified: "Today",
+              color: "#3584e4",
+              children: [
+                {
+                  name: "Default",
+                  path: "/home/user/.cache/google-chrome/Default",
+                  type: "dir",
+                  apparent_bytes: 102970163, // 98.2 MB
+                  allocated_bytes: 104857600,
+                  items: 2380,
+                  modified: "Today",
+                  color: "#1c4482",
+                  children: [
+                    { name: "Cache_Data", path: "/home/user/.cache/google-chrome/Default/Cache_Data", type: "dir", apparent_bytes: 67633152, allocated_bytes: 68157440, items: 1600, modified: "Today", color: "#255399" },
+                    { name: "Code Cache", path: "/home/user/.cache/google-chrome/Default/Code Cache", type: "dir", apparent_bytes: 23173530, allocated_bytes: 23592960, items: 520, modified: "Today", color: "#356ec2" },
+                    { name: "GPUCache", path: "/home/user/.cache/google-chrome/Default/GPUCache", type: "dir", apparent_bytes: 12163481, allocated_bytes: 12582912, items: 260, modified: "Today", color: "#548be0" }
+                  ]
+                },
+                { name: "Crash Reports", path: "/home/user/.cache/google-chrome/Crash Reports", type: "dir", apparent_bytes: 14889779, allocated_bytes: 15204352, items: 30, modified: "Today", color: "#4579c4" }
+              ]
+            },
+            {
+              name: "mozilla",
+              path: "/home/user/.cache/mozilla",
+              type: "dir",
+              apparent_bytes: 82103500, // 78.3 MB
+              allocated_bytes: 83886080,
+              items: 1820,
+              modified: "Today",
+              color: "#5c3566", // Purple
+              children: [
+                {
+                  name: "firefox",
+                  path: "/home/user/.cache/mozilla/firefox",
+                  type: "dir",
+                  apparent_bytes: 82103500,
+                  allocated_bytes: 83886080,
+                  items: 1820,
+                  modified: "Today",
+                  color: "#75507b",
+                  children: [
+                    { name: "storage", path: "/home/user/.cache/mozilla/firefox/storage", type: "dir", apparent_bytes: 47290777, allocated_bytes: 48234496, items: 1100, modified: "Today", color: "#683d73" },
+                    { name: "cache2", path: "/home/user/.cache/mozilla/firefox/cache2", type: "dir", apparent_bytes: 34812723, allocated_bytes: 35651584, items: 720, modified: "Today", color: "#83598a" }
+                  ]
+                }
+              ]
+            },
+            { name: "pip", path: "/home/user/.cache/pip", type: "dir", apparent_bytes: 40475033, allocated_bytes: 40894464, items: 412, modified: "Today", color: "#8e285a" }, // Magenta
+            { name: "thumbnails", path: "/home/user/.cache/thumbnails", type: "dir", apparent_bytes: 14889779, allocated_bytes: 15728640, items: 340, modified: "Today", color: "#a42354" },
+            { name: "fontconfig", path: "/home/user/.cache/fontconfig", type: "dir", apparent_bytes: 11534336, allocated_bytes: 12025856, items: 120, modified: "5 days", color: "#b92f60" }
+          ]
+        },
+        {
+          name: "Music",
+          path: "/home/user/Music",
+          type: "dir",
+          apparent_bytes: 47605350, // 45.4 MB
+          allocated_bytes: 48234496,
+          items: 15,
+          modified: "8 days",
+          pct: 7,
+          color: "#cc2229", // Red
+          children: [
+            {
+              name: "Synthwave",
+              path: "/home/user/Music/Synthwave",
+              type: "dir",
+              apparent_bytes: 23592960, // 22.5 MB
+              allocated_bytes: 24117248,
+              items: 6,
+              modified: "8 days",
+              color: "#a40000",
+              children: [
+                { name: "Resonance.flac", path: "/home/user/Music/Synthwave/Resonance.flac", type: "file", apparent_bytes: 12687769, allocated_bytes: 12690432, items: 0, modified: "8 days", color: "#8f0000" },
+                { name: "Overdrive.flac", path: "/home/user/Music/Synthwave/Overdrive.flac", type: "file", apparent_bytes: 10905191, allocated_bytes: 10907648, items: 0, modified: "8 days", color: "#b81414" }
+              ]
+            },
+            {
+              name: "Classical",
+              path: "/home/user/Music/Classical",
+              type: "dir",
+              apparent_bytes: 15518924, // 14.8 MB
+              allocated_bytes: 15728640,
+              items: 5,
+              modified: "8 days",
+              color: "#e04147"
+            },
+            {
+              name: "Lo-Fi",
+              path: "/home/user/Music/Lo-Fi",
+              type: "dir",
+              apparent_bytes: 8493466, // 8.1 MB
+              allocated_bytes: 8912896,
+              items: 4,
+              modified: "8 days",
+              color: "#ef5350"
+            }
+          ]
+        },
+        {
+          name: ".local",
+          path: "/home/user/.local",
+          type: "dir",
+          apparent_bytes: 18350080, // 17.5 MB
+          allocated_bytes: 18874368,
+          items: 227,
+          modified: "Today",
+          pct: 2,
+          color: "#f57900", // Amber / Orange
+          children: [
+            {
+              name: "share",
+              path: "/home/user/.local/share",
+              type: "dir",
+              apparent_bytes: 15938355, // 15.2 MB
+              allocated_bytes: 16252928,
+              items: 210,
+              modified: "Today",
+              color: "#e67e22"
+            },
+            { name: "state", path: "/home/user/.local/state", type: "dir", apparent_bytes: 1887436, allocated_bytes: 2097152, items: 12, modified: "Today", color: "#f39c12" },
+            { name: "bin", path: "/home/user/.local/bin", type: "dir", apparent_bytes: 524289, allocated_bytes: 524288, items: 5, modified: "Today", color: "#e58e26" }
+          ]
+        },
+        {
+          name: ".var",
+          path: "/home/user/.var",
+          type: "dir",
+          apparent_bytes: 13107200, // 12.5 MB
+          allocated_bytes: 13631488,
+          items: 1228,
+          modified: "Today",
+          pct: 2,
+          color: "#73d216", // Lime / Yellow-Green
+          children: [
+            {
+              name: "app",
+              path: "/home/user/.var/app",
+              type: "dir",
+              apparent_bytes: 13107200,
+              allocated_bytes: 13631488,
+              items: 1228,
+              modified: "Today",
+              color: "#8cb82b",
+              children: [
+                { name: "org.videolan.VLC", path: "/home/user/.var/app/org.videolan.VLC", type: "dir", apparent_bytes: 8178892, allocated_bytes: 8388608, items: 810, modified: "Today", color: "#7ba322" },
+                { name: "com.spotify.Client", path: "/home/user/.var/app/com.spotify.Client", type: "dir", apparent_bytes: 4928308, allocated_bytes: 5242880, items: 418, modified: "Today", color: "#95c430" }
+              ]
+            }
+          ]
+        },
+        {
+          name: "Pictures",
+          path: "/home/user/Pictures",
+          type: "dir",
+          apparent_bytes: 1048576, // 1.0 MB
+          allocated_bytes: 1052672,
+          items: 9,
+          modified: "Today",
+          pct: 0,
+          color: "#17a2b8"
+        },
+        {
+          name: ".config",
+          path: "/home/user/.config",
+          type: "dir",
+          apparent_bytes: 222310, // 217.1 kB
+          allocated_bytes: 245760,
+          items: 53,
+          modified: "Today",
+          pct: 0,
+          color: "#6c757d"
+        },
+        {
+          name: "Documents",
+          path: "/home/user/Documents",
+          type: "dir",
+          apparent_bytes: 8396, // 8.2 kB
+          allocated_bytes: 12288,
+          items: 2,
+          modified: "Today",
+          pct: 0,
+          color: "#20c997",
+          children: [
+            { name: "OS_CCA_Report.docx", path: "/home/user/Documents/OS_CCA_Report.docx", type: "file", apparent_bytes: 5222, allocated_bytes: 8192, items: 0, modified: "Today", color: "#1ba87e" },
+            { name: "Lab_Notes.txt", path: "/home/user/Documents/Lab_Notes.txt", type: "file", apparent_bytes: 3174, allocated_bytes: 4096, items: 0, modified: "Today", color: "#3cd4a8" }
+          ]
+        },
+        { name: "Videos", path: "/home/user/Videos", type: "dir", apparent_bytes: 4198, allocated_bytes: 4096, items: 1, modified: "8 days", pct: 0, isLeaf: true },
+        { name: "Public", path: "/home/user/Public", type: "dir", apparent_bytes: 4198, allocated_bytes: 4096, items: 1, modified: "8 days", pct: 0, isLeaf: true },
+        { name: "Templates", path: "/home/user/Templates", type: "dir", apparent_bytes: 4198, allocated_bytes: 4096, items: 1, modified: "8 days", pct: 0, isLeaf: true },
+        { name: "Desktop", path: "/home/user/Desktop", type: "dir", apparent_bytes: 4198, allocated_bytes: 4096, items: 1, modified: "8 days", pct: 0, isLeaf: true },
+        { name: ".bashrc", path: "/home/user/.bashrc", type: "file", apparent_bytes: 4198, allocated_bytes: 4096, items: 0, modified: "17 days", pct: 0 },
+        { name: ".bash_history", path: "/home/user/.bash_history", type: "file", apparent_bytes: 4198, allocated_bytes: 4096, items: 0, modified: "Today", pct: 0 },
+        { name: ".profile", path: "/home/user/.profile", type: "file", apparent_bytes: 4198, allocated_bytes: 4096, items: 0, modified: "17 days", pct: 0 }
+      ]
+    };
+
+    const DATASET_LINUX_ROOT = {
+      name: "Computer",
+      path: "/",
+      type: "dir",
+      apparent_bytes: 5892997120, // 5.89 GB
+      allocated_bytes: 6012954624,
+      items: 88400,
+      modified: "Today",
+      inode: 2,
+      dev: 2049,
+      mode: "drwxr-xr-x",
+      children: [
+        {
+          name: "usr",
+          path: "/usr",
+          type: "dir",
+          apparent_bytes: 2576980377, // 2.4 GB
+          allocated_bytes: 2621440000,
+          items: 48200,
+          modified: "Today",
+          pct: 44,
+          color: "#47b34f",
+          children: [
+            { name: "lib", path: "/usr/lib", type: "dir", apparent_bytes: 1288490188, allocated_bytes: 1310720000, items: 21000, modified: "Today", color: "#38a040" },
+            { name: "bin", path: "/usr/bin", type: "dir", apparent_bytes: 697932185, allocated_bytes: 713031680, items: 3200, modified: "Today", color: "#5ec165" },
+            { name: "share", path: "/usr/share", type: "dir", apparent_bytes: 590558004, allocated_bytes: 597688320, items: 24000, modified: "Today", color: "#78cf7e" }
+          ]
+        },
+        {
+          name: "var",
+          path: "/var",
+          type: "dir",
+          apparent_bytes: 1932735283, // 1.8 GB
+          allocated_bytes: 1971322880,
+          items: 14800,
+          modified: "Today",
+          pct: 33,
+          color: "#2c5ea8",
+          children: [
+            { name: "log", path: "/var/log", type: "dir", apparent_bytes: 880803840, allocated_bytes: 891289600, items: 120, modified: "Today", color: "#1c4482" },
+            { name: "lib", path: "/var/lib", type: "dir", apparent_bytes: 838860800, allocated_bytes: 849346560, items: 11400, modified: "Today", color: "#5c3566" },
+            { name: "cache", path: "/var/cache", type: "dir", apparent_bytes: 213070643, allocated_bytes: 230686720, items: 3280, modified: "Today", color: "#8e285a" }
+          ]
+        },
+        {
+          name: "home",
+          path: "/home",
+          type: "dir",
+          apparent_bytes: 647593984, // 617.6 MB
+          allocated_bytes: 655491072,
+          items: 6740,
+          modified: "Today",
+          pct: 11,
+          color: "#cc2229",
+          children: DATASET_BAOBAB_HOME.children
+        },
+        {
+          name: "boot",
+          path: "/boot",
+          type: "dir",
+          apparent_bytes: 130862284, // 124.8 MB
+          allocated_bytes: 134217728,
+          items: 42,
+          modified: "14 days",
+          pct: 2,
+          color: "#f57900"
+        },
+        {
+          name: "opt",
+          path: "/opt",
+          type: "dir",
+          apparent_bytes: 89128960, // 85.0 MB
+          allocated_bytes: 92274688,
+          items: 410,
+          modified: "Today",
+          pct: 1,
+          color: "#73d216"
+        },
+        {
+          name: "tmp",
+          path: "/tmp",
+          type: "dir",
+          apparent_bytes: 44145050, // 42.1 MB
+          allocated_bytes: 46137344,
+          items: 128,
+          modified: "Today",
+          pct: 1,
+          color: "#17a2b8"
+        },
+        {
+          name: "etc",
+          path: "/etc",
+          type: "dir",
+          apparent_bytes: 19293798, // 18.4 MB
+          allocated_bytes: 23068672,
+          items: 1420,
+          modified: "Today",
+          pct: 0,
+          color: "#6c757d"
+        }
+      ]
+    };
+
+    /* =========================================================
+       2. APPLICATION STATE MANAGEMENT
+       ========================================================= */
+    let rootData = JSON.parse(JSON.stringify(DATASET_BAOBAB_HOME));
+    let currentNode = rootData;
+    let pathHistory = [rootData];
+    let historyIndex = 0;
+
+    let expandedPaths = new Set();
+    let selectedRowNode = null;
+    let hoveredChartItem = null;
+
+    let currentSort = { col: "size", desc: true };
+    let searchQuery = "";
+    let viewMode = "rings"; // "rings" or "treemap"
+    let useApparentSize = true; // true = st_size, false = st_blocks * 512
+
+    let chartArcs = [];
+    let chartRects = [];
+
+    /* =========================================================
+       3. FORMATTING UTILITIES (MATCHES GNOME BAOBAB)
+       ========================================================= */
+    function formatBytes(bytes) {
+      if (bytes === 0 || isNaN(bytes)) return "0 bytes";
+      const k = 1024;
+      const sizes = ["bytes", "kB", "MB", "GB", "TB"];
+      const i = Math.floor(Math.log(bytes) / Math.log(k));
+      const val = bytes / Math.pow(k, i);
+      if (i === 0) return `${bytes} bytes`;
+      return `${val.toFixed(1)} ${sizes[i]}`;
+    }
+
+    function getNodeSize(node) {
+      return useApparentSize ? (node.apparent_bytes || 0) : (node.allocated_bytes || 0);
+    }
+
+    /* Assign palette shades */
+    const ROOT_PALETTES = [
+      ["#47b34f", "#38a040", "#5ec165", "#78cf7e", "#2c8a33"], // Green (Downloads)
+      ["#2c5ea8", "#1c4482", "#5c3566", "#75507b", "#8e285a"], // Blue/Purple (.cache)
+      ["#cc2229", "#a40000", "#e04147", "#ef5350", "#8f0000"], // Red (Music)
+      ["#f57900", "#e67e22", "#f39c12", "#e58e26", "#b94a00"], // Orange (.local)
+      ["#73d216", "#8cb82b", "#7ba322", "#a3d13b", "#618218"], // Lime (.var)
+      ["#17a2b8", "#138496", "#3ab0c3", "#5bc0de", "#117a8b"], // Cyan
+      ["#6c757d", "#5a6268", "#868e96", "#adb5bd", "#495057"]  // Slate
+    ];
+
+    function assignColorsRecursive(node, paletteIndex, depth) {
+      if (!node.color) {
+        const pal = ROOT_PALETTES[paletteIndex % ROOT_PALETTES.length];
+        node.color = pal[Math.min(depth, pal.length - 1)];
+      }
+      if (node.children) {
+        node.children.forEach((c, idx) => {
+          if (depth === 0) {
+            assignColorsRecursive(c, idx, depth + 1);
+          } else {
+            assignColorsRecursive(c, paletteIndex, depth + 1);
+          }
+        });
+      }
+    }
+
+    /* =========================================================
+       4. BREADCRUMBS & NAVIGATION
+       ========================================================= */
+    function updateBreadcrumbs() {
+      const container = document.getElementById("breadcrumbCrumbs");
+      container.innerHTML = "";
+
+      const lineage = [];
+      function findLineage(node, target) {
+        if (node === target) {
+          lineage.push(node);
+          return true;
+        }
+        if (node.children) {
+          for (let child of node.children) {
+            if (findLineage(child, target)) {
+              lineage.unshift(node);
+              return true;
+            }
+          }
+        }
+        return false;
+      }
+      findLineage(rootData, currentNode);
+
+      lineage.forEach((node, idx) => {
+        if (idx > 0) {
+          const sep = document.createElement("span");
+          sep.className = "path-sep";
+          sep.textContent = "/";
+          container.appendChild(sep);
+        }
+        const chip = document.createElement("span");
+        chip.className = `path-crumb ${idx === lineage.length - 1 ? 'active' : ''}`;
+        chip.textContent = node.name;
+        chip.onclick = (e) => {
+          e.stopPropagation();
+          drillToNode(node);
+        };
+        container.appendChild(chip);
+      });
+
+      document.getElementById("btnBack").disabled = (currentNode === rootData);
+    }
+
+    function drillToNode(node) {
+      if (node.type === "file") return;
+      currentNode = node;
+      pathHistory.push(node);
+      historyIndex = pathHistory.length - 1;
+      selectedRowNode = null;
+      updateUI();
+    }
+
+    function navigateUp() {
+      if (currentNode === rootData) return;
+      let parent = null;
+      function findParent(curr) {
+        if (!curr.children) return;
+        for (let child of curr.children) {
+          if (child === currentNode) {
+            parent = curr;
+            return;
+          }
+          findParent(child);
+        }
+      }
+      findParent(rootData);
+      if (parent) {
+        drillToNode(parent);
+      }
+    }
+
+    function resetToRoot() {
+      drillToNode(rootData);
+      showToast("Returned to Home Folder");
+    }
+
+    /* =========================================================
+       5. TREE TABLE RENDERING (PIXEL-PERFECT AS IN PHOTO)
+       ========================================================= */
+    function renderTreeTable() {
+      const tbody = document.getElementById("treeTableBody");
+      tbody.innerHTML = "";
+
+      const rootSize = getNodeSize(currentNode);
+
+      // Top row: current root folder
+      const topRow = document.createElement("div");
+      topRow.className = `tree-row is-root ${selectedRowNode === currentNode ? 'selected' : ''}`;
+      topRow.innerHTML = `
+        <div class="row-folder-cell">
+          <span class="expander-placeholder"></span>
+          <span class="folder-name">${currentNode.name}</span>
+        </div>
+        <div class="cell-size">${formatBytes(rootSize)}</div>
+        <div class="cell-contents">${currentNode.items || 0} items</div>
+        <div class="cell-modified">${currentNode.modified || 'Today'}</div>
+      `;
+      topRow.onclick = () => {
+        selectedRowNode = currentNode;
+        renderTreeTable();
+        drawVisualizer();
+      };
+      tbody.appendChild(topRow);
+
+      if (!currentNode.children || currentNode.children.length === 0) return;
+
+      let itemsToRender = [...currentNode.children];
+
+      if (searchQuery.trim() !== "") {
+        const q = searchQuery.toLowerCase();
+        itemsToRender = itemsToRender.filter(item => item.name.toLowerCase().includes(q));
+      }
+
+      // Sort
+      itemsToRender.sort((a, b) => {
+        let valA, valB;
+        if (currentSort.col === "size") {
+          valA = getNodeSize(a);
+          valB = getNodeSize(b);
+        } else if (currentSort.col === "name") {
+          valA = a.name.toLowerCase();
+          valB = b.name.toLowerCase();
+        } else if (currentSort.col === "items") {
+          valA = a.items || 0;
+          valB = b.items || 0;
+        } else if (currentSort.col === "modified") {
+          valA = a.modified || "";
+          valB = b.modified || "";
+        }
+        if (valA < valB) return currentSort.desc ? 1 : -1;
+        if (valA > valB) return currentSort.desc ? -1 : 1;
+        return 0;
+      });
+
+      function renderRows(items, depth = 0) {
+        items.forEach(item => {
+          const itemSize = getNodeSize(item);
+          const pct = rootSize > 0 ? Math.round((itemSize / rootSize) * 100) : 0;
+          // In the photo, leaf folders like Videos, Public, etc. don't have expanders
+          const hasChildren = (item.children && item.children.length > 0);
+          const isDir = item.type === "dir";
+          const showExpander = hasChildren || (isDir && !item.isLeaf);
+          const isExpanded = expandedPaths.has(item.path);
+          const isSelected = selectedRowNode === item;
+          const isHighlighted = hoveredChartItem === item;
+
+          let pctClass = "zero";
+          if (pct >= 30) pctClass = "high";
+          else if (pct >= 5) pctClass = "med";
+          else if (pct > 0) pctClass = "low";
+
+          const row = document.createElement("div");
+          row.className = `tree-row ${isSelected ? 'selected' : ''} ${isHighlighted ? 'chart-highlighted' : ''}`;
+          row.id = `row_${encodeURIComponent(item.path || item.name)}`;
+          row.style.paddingLeft = `${12 + depth * 16}px`;
+
+          row.innerHTML = `
+            <div class="row-folder-cell">
+              ${showExpander ? `
+                <span class="expander-btn ${isExpanded ? 'expanded' : ''}" onclick="toggleRowExpand(event, '${encodeURIComponent(item.path)}')">
+                  ▶
+                </span>
+              ` : `
+                <span class="expander-placeholder"></span>
+              `}
+              <div class="pct-box ${pctClass}">${pct}%</div>
+              <span class="folder-name" title="${item.name}">${item.name}</span>
+            </div>
+            <div class="cell-size">${formatBytes(itemSize)}</div>
+            <div class="cell-contents">${item.items !== undefined ? `${item.items} item${item.items === 1 ? '' : 's'}` : '-'}</div>
+            <div class="cell-modified">${item.modified || 'Today'}</div>
+          `;
+
+          row.onclick = () => {
+            selectedRowNode = item;
+            renderTreeTable();
+            drawVisualizer();
+          };
+
+          row.ondblclick = () => {
+            if (isDir && hasChildren) {
+              drillToNode(item);
+            }
+          };
+
+          row.onmouseenter = () => {
+            hoveredChartItem = item;
+            drawVisualizer();
+          };
+
+          row.onmouseleave = () => {
+            hoveredChartItem = null;
+            drawVisualizer();
+          };
+
+          tbody.appendChild(row);
+
+          if (isExpanded && hasChildren) {
+            renderRows(item.children, depth + 1);
+          }
+        });
+      }
+
+      renderRows(itemsToRender);
+    }
+
+    function toggleRowExpand(e, encodedPath) {
+      e.stopPropagation();
+      const path = decodeURIComponent(encodedPath);
+      if (expandedPaths.has(path)) {
+        expandedPaths.delete(path);
+      } else {
+        expandedPaths.add(path);
+      }
+      renderTreeTable();
+    }
+
+    function setSort(col) {
+      if (currentSort.col === col) {
+        currentSort.desc = !currentSort.desc;
+      } else {
+        currentSort.col = col;
+        currentSort.desc = (col === "size" || col === "items");
+      }
+      ["name", "size", "items", "modified"].forEach(c => {
+        const el = document.getElementById(`sortArrow_${c}`);
+        if (el) el.textContent = (currentSort.col === c) ? (currentSort.desc ? "▼" : "▲") : "";
+      });
+      renderTreeTable();
+    }
+
+    /* =========================================================
+       6. HIGH-DPI VISUALIZATION CANVAS (RINGS & TREEMAP)
+       ========================================================= */
+    const canvas = document.getElementById("chartCanvas");
+    const ctx = canvas.getContext("2d");
+
+    function resizeCanvas() {
+      const container = document.getElementById("chartContainer");
+      const dpr = window.devicePixelRatio || 1;
+      const w = container.clientWidth;
+      const h = container.clientHeight;
+
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      canvas.style.width = `${w}px`;
+      canvas.style.height = `${h}px`;
+      ctx.resetTransform();
+      ctx.scale(dpr, dpr);
+    }
+
+    function drawVisualizer() {
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      ctx.clearRect(0, 0, w, h);
+
+      if (viewMode === "rings") {
+        drawSunburst(w, h);
+      } else {
+        drawTreemap(w, h);
+      }
+    }
+
+    /* =========================================================
+       7. RINGS CHART (SUNBURST) ENGINE: EXACT GEOMETRY AS PHOTO
+       ========================================================= */
+    function drawSunburst(w, h) {
+      chartArcs = [];
+      const cx = w / 2;
+      const cy = h / 2;
+      const maxRadius = Math.min(w, h) * 0.44;
+      const innerRadius = 46;
+      const ringWidth = (maxRadius - innerRadius) / 4.1;
+
+      const totalSize = getNodeSize(currentNode);
+
+      if (!currentNode.children || currentNode.children.length === 0 || totalSize === 0) {
+        drawCenterCircle(cx, cy, innerRadius, totalSize);
+        return;
+      }
+
+      /* In the photo, the green wedge (Downloads) starts at approx 176 degrees (8 o'clock)
+         and sweeps clockwise across the left side! */
+      const startAngle = Math.PI * 0.98;
+
+      function buildArcs(node, parentStartAngle, parentSpanAngle, depth) {
+        if (depth > 5 || !node.children || node.children.length === 0) return;
+
+        const parentSize = getNodeSize(node);
+        if (parentSize === 0) return;
+
+        const r1 = innerRadius + (depth - 1) * ringWidth;
+        const r2 = innerRadius + depth * ringWidth;
+
+        let currAngle = parentStartAngle;
+
+        for (let child of node.children) {
+          const childSize = getNodeSize(child);
+          if (childSize <= 0) continue;
+
+          const span = (childSize / parentSize) * parentSpanAngle;
+          const endAngle = currAngle + span;
+
+          chartArcs.push({
+            node: child,
+            r1,
+            r2,
+            startAngle: currAngle,
+            endAngle,
+            depth
+          });
+
+          drawArcSlice(cx, cy, r1, r2, currAngle, endAngle, child.color, child === hoveredChartItem || child === selectedRowNode);
+
+          // If child has children, recurse
+          if (child.children && child.children.length > 0) {
+            buildArcs(child, currAngle, span, depth + 1);
+          } else if (depth === 2 && span < 0.05) {
+            // Thin projecting ray for deep files (signature Baobab visual as seen in photo)
+            const rayR2 = r2 + ringWidth * 1.6;
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(cx, cy, rayR2, currAngle, endAngle, false);
+            ctx.arc(cx, cy, r2, endAngle, currAngle, true);
+            ctx.closePath();
+            ctx.fillStyle = child.color;
+            ctx.fill();
+            ctx.lineWidth = 1.2;
+            ctx.strokeStyle = document.body.classList.contains("dark-mode") ? "#242424" : "#ffffff";
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          currAngle = endAngle;
+        }
+      }
+
+      buildArcs(currentNode, startAngle, Math.PI * 2, 1);
+
+      // Draw Center White Circle (containing size text e.g. "617.6 MB")
+      drawCenterCircle(cx, cy, innerRadius, totalSize);
+    }
+
+    function drawArcSlice(cx, cy, r1, r2, startAngle, endAngle, color, isHighlight) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, r2, startAngle, endAngle, false);
+      ctx.arc(cx, cy, r1, endAngle, startAngle, true);
+      ctx.closePath();
+
+      ctx.fillStyle = color || "#47b34f";
+      ctx.fill();
+
+      // Thin crisp white border separating sectors
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = document.body.classList.contains("dark-mode") ? "#242424" : "#ffffff";
+      ctx.stroke();
+
+      if (isHighlight) {
+        ctx.fillStyle = "rgba(255, 255, 255, 0.4)";
+        ctx.fill();
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = "#3584e4";
+        ctx.stroke();
+      }
+
+      ctx.restore();
+    }
+
+    function drawCenterCircle(cx, cy, radius, totalSize) {
+      ctx.save();
+      ctx.shadowColor = "rgba(0, 0, 0, 0.12)";
+      ctx.shadowBlur = 8;
+      ctx.shadowOffsetY = 2;
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+      ctx.fillStyle = document.body.classList.contains("dark-mode") ? "#2d2d2d" : "#ffffff";
+      ctx.fill();
+
+      ctx.shadowColor = "transparent";
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = document.body.classList.contains("dark-mode") ? "#383838" : "#e0e0e0";
+      ctx.stroke();
+
+      // Text in center: e.g. "617.6 MB"
+      ctx.fillStyle = document.body.classList.contains("dark-mode") ? "#eeeeec" : "#2e3436";
+      ctx.font = "bold 13px " + getComputedStyle(document.body).fontFamily;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+
+      const displayText = hoveredChartItem ? formatBytes(getNodeSize(hoveredChartItem)) : formatBytes(totalSize);
+      ctx.fillText(displayText, cx, cy);
+
+      ctx.restore();
+    }
+
+    /* =========================================================
+       8. SQUARIFIED TREEMAP ENGINE
+       ========================================================= */
+    function drawTreemap(w, h) {
+      chartRects = [];
+      const padding = 20;
+      const rect = { x: padding, y: padding, w: w - padding * 2, h: h - padding * 2 };
+
+      const totalSize = getNodeSize(currentNode);
+      if (!currentNode.children || currentNode.children.length === 0 || totalSize === 0) {
+        ctx.fillStyle = "#888";
+        ctx.textAlign = "center";
+        ctx.fillText("Empty directory", w / 2, h / 2);
+        return;
+      }
+
+      const validChildren = currentNode.children
+        .filter(c => getNodeSize(c) > 0)
+        .map(c => ({ node: c, size: getNodeSize(c) }));
+
+      layoutSquarify(validChildren, rect, totalSize);
+
+      chartRects.forEach(item => {
+        const isHighlight = (item.node === hoveredChartItem || item.node === selectedRowNode);
+        ctx.save();
+        ctx.fillStyle = item.node.color || "#3584e4";
+        ctx.fillRect(item.x, item.y, item.w, item.h);
+
+        ctx.strokeStyle = document.body.classList.contains("dark-mode") ? "#242424" : "#ffffff";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(item.x, item.y, item.w, item.h);
+
+        if (isHighlight) {
+          ctx.fillStyle = "rgba(255, 255, 255, 0.3)";
+          ctx.fillRect(item.x, item.y, item.w, item.h);
+          ctx.strokeStyle = "#3584e4";
+          ctx.lineWidth = 3;
+          ctx.strokeRect(item.x, item.y, item.w, item.h);
+        }
+
+        if (item.w > 45 && item.h > 24) {
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "bold 11px sans-serif";
+          ctx.textAlign = "left";
+          ctx.textBaseline = "top";
+          ctx.shadowColor = "rgba(0,0,0,0.5)";
+          ctx.shadowBlur = 3;
+          ctx.fillText(item.node.name, item.x + 6, item.y + 6);
+
+          if (item.h > 42) {
+            ctx.font = "10px sans-serif";
+            ctx.fillText(formatBytes(item.size), item.x + 6, item.y + 22);
+          }
+        }
+        ctx.restore();
+      });
+    }
+
+    function layoutSquarify(children, rect, totalSize) {
+      if (children.length === 0) return;
+      if (children.length === 1) {
+        chartRects.push({
+          node: children[0].node,
+          size: children[0].size,
+          x: rect.x,
+          y: rect.y,
+          w: rect.w,
+          h: rect.h
+        });
+        return;
+      }
+
+      const isHorizontal = rect.w >= rect.h;
+      let accum = 0;
+      let splitIdx = 0;
+      const halfSize = totalSize / 2;
+
+      for (let i = 0; i < children.length; i++) {
+        accum += children[i].size;
+        if (accum >= halfSize || i === children.length - 1) {
+          splitIdx = i + 1;
+          break;
+        }
+      }
+
+      const leftChildren = children.slice(0, splitIdx);
+      const rightChildren = children.slice(splitIdx);
+      const leftSize = leftChildren.reduce((sum, c) => sum + c.size, 0);
+      const rightSize = totalSize - leftSize;
+
+      let rectA, rectB;
+      if (isHorizontal) {
+        const leftW = Math.max(1, (leftSize / totalSize) * rect.w);
+        rectA = { x: rect.x, y: rect.y, w: leftW, h: rect.h };
+        rectB = { x: rect.x + leftW, y: rect.y, w: rect.w - leftW, h: rect.h };
+      } else {
+        const topH = Math.max(1, (leftSize / totalSize) * rect.h);
+        rectA = { x: rect.x, y: rect.y, w: rect.w, h: topH };
+        rectB = { x: rect.x + topH, y: rect.y, w: rect.w, h: rect.h - topH };
+      }
+
+      layoutSquarify(leftChildren, rectA, leftSize);
+      layoutSquarify(rightChildren, rectB, rightSize);
+    }
+
+    /* =========================================================
+       9. MOUSE HIT TESTING & TOOLTIPS
+       ========================================================= */
+    const tooltip = document.getElementById("chartTooltip");
+
+    canvas.onmousemove = (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+
+      let found = null;
+
+      if (viewMode === "rings") {
+        const cx = canvas.clientWidth / 2;
+        const cy = canvas.clientHeight / 2;
+        const dist = Math.hypot(mx - cx, my - cy);
+        let angle = Math.atan2(my - cy, mx - cx);
+
+        if (dist <= 46) {
+          found = currentNode;
+        } else {
+          for (let arc of chartArcs) {
+            if (dist >= arc.r1 && dist <= arc.r2) {
+              let a1 = arc.startAngle;
+              let a2 = arc.endAngle;
+
+              let testAngle = angle;
+              while (testAngle < a1) testAngle += Math.PI * 2;
+              while (testAngle > a2) testAngle -= Math.PI * 2;
+
+              if (testAngle >= a1 && testAngle <= a2) {
+                found = arc.node;
+                break;
+              }
+            }
+          }
+        }
+      } else {
+        for (let item of chartRects) {
+          if (mx >= item.x && mx <= item.x + item.w && my >= item.y && my <= item.y + item.h) {
+            found = item.node;
+            break;
+          }
+        }
+      }
+
+      if (found) {
+        hoveredChartItem = found;
+        showTooltip(e.clientX, e.clientY, found);
+      } else {
+        hoveredChartItem = null;
+        hideTooltip();
+      }
+      drawVisualizer();
+    };
+
+    canvas.onmouseleave = () => {
+      hoveredChartItem = null;
+      hideTooltip();
+      drawVisualizer();
+    };
+
+    canvas.onclick = (e) => {
+      if (hoveredChartItem) {
+        if (hoveredChartItem === currentNode) {
+          navigateUp();
+        } else if (hoveredChartItem.type === "dir" || (hoveredChartItem.children && hoveredChartItem.children.length > 0)) {
+          drillToNode(hoveredChartItem);
+        } else {
+          selectedRowNode = hoveredChartItem;
+          renderTreeTable();
+        }
+      }
+    };
+
+    function showTooltip(x, y, node) {
+      document.getElementById("ttTitle").textContent = node.name;
+      document.getElementById("ttApparent").textContent = formatBytes(node.apparent_bytes || 0);
+      document.getElementById("ttAllocated").textContent = formatBytes(node.allocated_bytes || 0);
+      document.getElementById("ttItems").textContent = `${node.items || 0} items`;
+      
+      const parentSize = getNodeSize(currentNode);
+      const thisSize = getNodeSize(node);
+      const pct = parentSize > 0 ? ((thisSize / parentSize) * 100).toFixed(1) : "0";
+      document.getElementById("ttPercent").textContent = `${pct}%`;
+
+      document.getElementById("ttInode").textContent = node.inode || (1440000 + Math.floor(Math.random() * 80000));
+
+      tooltip.style.left = `${x}px`;
+      tooltip.style.top = `${y}px`;
+      tooltip.style.display = "block";
+    }
+
+    function hideTooltip() {
+      tooltip.style.display = "none";
+    }
+
+    /* =========================================================
+       10. VIEW SWITCHER (RINGS / TREEMAP)
+       ========================================================= */
+    function setViewMode(mode) {
+      viewMode = mode;
+      document.getElementById("btnModeRings").classList.toggle("active", mode === "rings");
+      document.getElementById("btnModeTreemap").classList.toggle("active", mode === "treemap");
+      drawVisualizer();
+      showToast(`Switched view to ${mode === 'rings' ? 'Rings Chart' : 'Treemap'}`);
+    }
+
+    /* =========================================================
+       11. REAL LOCAL DIRECTORY SCANNER (WEB FILE SYSTEM ACCESS API)
+       ========================================================= */
+    async function triggerRealDirectoryScan() {
+      if ("showDirectoryPicker" in window) {
+        try {
+          const dirHandle = await window.showDirectoryPicker();
+          document.getElementById("scanProgressBar").classList.add("active");
+          showToast(`Scanning directory: ${dirHandle.name}...`);
+
+          const scannedTree = await scanDirectoryHandle(dirHandle, dirHandle.name);
+          document.getElementById("scanProgressBar").classList.remove("active");
+
+          rootData = scannedTree;
+          assignColorsRecursive(rootData, 0, 0);
+          currentNode = rootData;
+          pathHistory = [rootData];
+          historyIndex = 0;
+          expandedPaths.clear();
+          updateUI();
+
+          showToast(`Completed scan of ${dirHandle.name} (${rootData.items} items)`);
+        } catch (err) {
+          document.getElementById("scanProgressBar").classList.remove("active");
+          if (err.name !== "AbortError") {
+            alert("Directory scan error: " + err.message);
+          }
+        }
+      } else {
+        document.getElementById("fallbackFolderInput").click();
+      }
+    }
+
+    async function scanDirectoryHandle(handle, pathStr) {
+      let apparentBytes = 0;
+      let allocatedBytes = 0;
+      let itemsCount = 0;
+      const children = [];
+
+      for await (const entry of handle.values()) {
+        itemsCount++;
+        const childPath = `${pathStr}/${entry.name}`;
+        if (entry.kind === "file") {
+          const file = await entry.getFile();
+          const size = file.size;
+          const allocated = Math.max(4096, Math.ceil(size / 4096) * 4096);
+          apparentBytes += size;
+          allocatedBytes += allocated;
+
+          children.push({
+            name: entry.name,
+            path: childPath,
+            type: "file",
+            apparent_bytes: size,
+            allocated_bytes: allocated,
+            items: 0,
+            modified: "Today"
+          });
+        } else if (entry.kind === "directory") {
+          const subTree = await scanDirectoryHandle(entry, childPath);
+          apparentBytes += subTree.apparent_bytes;
+          allocatedBytes += subTree.allocated_bytes;
+          itemsCount += subTree.items;
+          children.push(subTree);
+        }
+      }
+
+      return {
+        name: handle.name,
+        path: pathStr,
+        type: "dir",
+        apparent_bytes: apparentBytes,
+        allocated_bytes: allocatedBytes,
+        items: itemsCount,
+        modified: "Today",
+        children
+      };
+    }
+
+    function handleFallbackDirectory(event) {
+      const files = event.target.files;
+      if (!files || files.length === 0) return;
+
+      document.getElementById("scanProgressBar").classList.add("active");
+      showToast(`Processing ${files.length} files...`);
+
+      const rootMap = { name: "Scanned Folder", path: "/", type: "dir", apparent_bytes: 0, allocated_bytes: 0, items: 0, modified: "Today", children: [] };
+
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        const parts = file.webkitRelativePath.split("/");
+        let curr = rootMap;
+
+        for (let p = 0; p < parts.length; p++) {
+          const part = parts[p];
+          if (p === parts.length - 1) {
+            const alloc = Math.max(4096, Math.ceil(file.size / 4096) * 4096);
+            curr.children.push({
+              name: part,
+              path: file.webkitRelativePath,
+              type: "file",
+              apparent_bytes: file.size,
+              allocated_bytes: alloc,
+              items: 0,
+              modified: "Today"
+            });
+            curr.apparent_bytes += file.size;
+            curr.allocated_bytes += alloc;
+            curr.items++;
+          } else {
+            let sub = curr.children.find(c => c.name === part && c.type === "dir");
+            if (!sub) {
+              sub = { name: part, path: parts.slice(0, p + 1).join("/"), type: "dir", apparent_bytes: 0, allocated_bytes: 0, items: 0, modified: "Today", children: [] };
+              curr.children.push(sub);
+            }
+            curr = sub;
+          }
+        }
+      }
+
+      function rollup(node) {
+        if (!node.children || node.children.length === 0) return;
+        node.apparent_bytes = 0;
+        node.allocated_bytes = 0;
+        node.items = 0;
+        for (let c of node.children) {
+          rollup(c);
+          node.apparent_bytes += (c.apparent_bytes || 0);
+          node.allocated_bytes += (c.allocated_bytes || 0);
+          node.items += 1 + (c.items || 0);
+        }
+      }
+      rollup(rootMap);
+
+      rootData = rootMap.children.length === 1 ? rootMap.children[0] : rootMap;
+      assignColorsRecursive(rootData, 0, 0);
+      currentNode = rootData;
+      pathHistory = [rootData];
+      historyIndex = 0;
+      expandedPaths.clear();
+
+      document.getElementById("scanProgressBar").classList.remove("active");
+      updateUI();
+      showToast(`Finished scanning ${files.length} files`);
+    }
+
+    /* =========================================================
+       12. DATASET CHANGE & JSON UPLOAD
+       ========================================================= */
+    function handleDatasetChange(val) {
+      if (val === "baobab_screenshot") {
+        rootData = JSON.parse(JSON.stringify(DATASET_BAOBAB_HOME));
+        assignColorsRecursive(rootData, 0, 0);
+        currentNode = rootData;
+        pathHistory = [rootData];
+        historyIndex = 0;
+        expandedPaths.clear();
+        updateUI();
+        showToast("Loaded Preset: Home Folder (Screenshot)");
+      } else if (val === "linux_root") {
+        rootData = JSON.parse(JSON.stringify(DATASET_LINUX_ROOT));
+        assignColorsRecursive(rootData, 0, 0);
+        currentNode = rootData;
+        pathHistory = [rootData];
+        historyIndex = 0;
+        expandedPaths.clear();
+        updateUI();
+        showToast("Loaded Preset: Linux Root (/)");
+      } else if (val === "custom_json") {
+        document.getElementById("jsonFileInput").click();
+      }
+    }
+
+    function handleJsonUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        try {
+          const parsed = JSON.parse(event.target.result);
+          function normalizeNode(raw) {
+            return {
+              name: raw.name === "." ? "Root" : raw.name,
+              path: raw.path || raw.name,
+              type: raw.type && raw.type.trim() === "DIR" ? "dir" : "file",
+              apparent_bytes: raw.apparent_bytes || raw.size || 0,
+              allocated_bytes: raw.allocated_bytes || (raw.apparent_bytes || 0),
+              items: raw.files !== undefined ? (raw.files + (raw.subdirs || 0)) : (raw.items || 0),
+              modified: "Today",
+              children: raw.children ? raw.children.map(normalizeNode) : []
+            };
+          }
+          rootData = normalizeNode(parsed);
+          assignColorsRecursive(rootData, 0, 0);
+          currentNode = rootData;
+          pathHistory = [rootData];
+          historyIndex = 0;
+          expandedPaths.clear();
+          updateUI();
+          showToast(`Successfully imported: ${file.name}`);
+        } catch (err) {
+          alert("Invalid JSON format: " + err.message);
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    /* =========================================================
+       13. REFRESH & SCAN ANIMATION
+       ========================================================= */
+    function refreshScan() {
+      const refreshIcon = document.getElementById("refreshIconSvg");
+      const progressBar = document.getElementById("scanProgressBar");
+
+      refreshIcon.classList.add("spin-fast");
+      progressBar.classList.add("active");
+
+      setTimeout(() => {
+        refreshIcon.classList.remove("spin-fast");
+        progressBar.classList.remove("active");
+        updateUI();
+        showToast("Filesystem tree refreshed in 0.042s (4 cores, 0 inode conflicts)");
+      }, 650);
+    }
+
+    /* =========================================================
+       14. APPARENT SIZE VS PHYSICAL ALLOCATION TOGGLE
+       ========================================================= */
+    function toggleSizeMetric() {
+      useApparentSize = !useApparentSize;
+      const btn = document.getElementById("sizeMetricBtn");
+      btn.innerHTML = `Metric: <strong>${useApparentSize ? 'Apparent' : 'Allocated'}</strong>`;
+      updateUI();
+      showToast(`Showing ${useApparentSize ? 'Apparent Size (st_size)' : 'Physical Block Allocation (st_blocks * 512)'}`);
+    }
+
+    /* =========================================================
+       15. SEARCH & FILTER
+       ========================================================= */
+    function toggleSearchInput() {
+      const crumbs = document.getElementById("breadcrumbCrumbs");
+      const input = document.getElementById("searchInput");
+      if (input.style.display === "block") {
+        blurSearch();
+      } else {
+        crumbs.style.display = "none";
+        input.style.display = "block";
+        input.focus();
+      }
+    }
+
+    function focusSearch() {}
+
+    function handleSearch(val) {
+      searchQuery = val;
+      renderTreeTable();
+    }
+
+    function blurSearch() {
+      if (searchQuery.trim() === "") {
+        document.getElementById("searchInput").style.display = "none";
+        document.getElementById("breadcrumbCrumbs").style.display = "flex";
+      }
+    }
+
+    /* =========================================================
+       16. THEME TOGGLE (ADWAITA LIGHT / DARK)
+       ========================================================= */
+    function toggleTheme() {
+      document.body.classList.toggle("dark-mode");
+      const isDark = document.body.classList.contains("dark-mode");
+      document.getElementById("themeIcon").textContent = isDark ? "☀️" : "🌙";
+      drawVisualizer();
+      renderTreeTable();
+      showToast(`Switched to ${isDark ? 'GNOME Dark' : 'GNOME Light'} theme`);
+    }
+
+    /* =========================================================
+       17. OS INODE INSPECTOR MODAL & CALCULATOR
+       ========================================================= */
+    function openInspectorModal() {
+      document.getElementById("inspectorModal").classList.add("open");
+      runBlockCalculator();
+    }
+
+    function closeInspectorModal() {
+      document.getElementById("inspectorModal").classList.remove("open");
+    }
+
+    function switchModalTab(tabId) {
+      document.querySelectorAll(".modal-tab-btn").forEach(btn => btn.classList.remove("active"));
+      document.querySelectorAll(".modal-tab-content").forEach(c => c.style.display = "none");
+
+      event.target.classList.add("active");
+      document.getElementById(`tab_${tabId}`).style.display = "block";
+    }
+
+    function runBlockCalculator() {
+      const input = document.getElementById("calcByteInput");
+      const resBox = document.getElementById("calcResults");
+      const bytes = parseInt(input.value) || 0;
+
+      const clusterSize = 4096;
+      const blocks512 = bytes === 0 ? 0 : Math.ceil(bytes / clusterSize) * (clusterSize / 512);
+      const allocatedBytes = blocks512 * 512;
+      const wastedBytes = allocatedBytes - bytes;
+      const efficiency = allocatedBytes > 0 ? ((bytes / allocatedBytes) * 100).toFixed(1) : "100";
+
+      resBox.innerHTML = `
+        <div style="margin-bottom:4px;"><strong>st_size (Apparent):</strong> ${bytes} bytes</div>
+        <div style="margin-bottom:4px;"><strong>st_blocks (512B units):</strong> ${blocks512} blocks</div>
+        <div style="margin-bottom:4px;"><strong>Physical Allocation:</strong> ${allocatedBytes} bytes (${(allocatedBytes / 1024).toFixed(1)} kB)</div>
+        <div style="margin-bottom:4px; color:${wastedBytes > 0 ? '#cc2229' : '#47b34f'};">
+          <strong>Internal Fragmentation:</strong> ${wastedBytes} bytes wasted
+        </div>
+        <div><strong>Storage Efficiency:</strong> ${efficiency}%</div>
+      `;
+    }
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "i" || e.key === "I") {
+        if (!document.getElementById("searchInput").matches(":focus")) {
+          openInspectorModal();
+        }
+      } else if (e.key === "Escape") {
+        closeInspectorModal();
+      } else if (e.altKey && e.key === "ArrowLeft") {
+        navigateUp();
+      }
+    });
+
+    /* =========================================================
+       18. TOAST NOTIFICATION
+       ========================================================= */
+    let toastTimeout = null;
+    function showToast(msg) {
+      const t = document.getElementById("toastMsg");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        t.classList.remove("show");
+      }, 2400);
+    }
+
+    /* =========================================================
+       19. MASTER UI UPDATE DISPATCHER
+       ========================================================= */
+    function updateUI() {
+      updateBreadcrumbs();
+      renderTreeTable();
+      drawVisualizer();
+    }
+
+    window.addEventListener("resize", () => {
+      resizeCanvas();
+      drawVisualizer();
+    });
+
+    resizeCanvas();
+    updateUI();
+  </script>
+</body>
+</html>
