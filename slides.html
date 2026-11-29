@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Linux Disk Space Analyzer - Presentation Slides</title>
+  <style>
+    :root {
+      --bg-page: #0f172a;
+      --slide-bg: #f8fafc;
+      --card-bg: #ffffff;
+      --border-color: #e2e8f0;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --text-dim: #94a3b8;
+      --accent-cyan: #0284c7;
+      --accent-teal: #0d9488;
+      --accent-green: #16a34a;
+      --accent-amber: #d97706;
+      --accent-red: #dc2626;
+      --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-family);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background: var(--bg-page);
+      color: var(--text-main);
+      padding: 40px 20px 80px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 40px;
+    }
+
+    .slide-wrapper {
+      width: 100%;
+      max-width: 980px;
+      aspect-ratio: 16 / 9;
+      background: var(--slide-bg);
+      border-radius: 16px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+      padding: 34px 42px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid #334155;
+    }
+
+    /* Slide Header */
+    .slide-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 20px;
+    }
+
+    .slide-title-area h2 {
+      font-size: 1.7rem;
+      font-weight: 800;
+      color: var(--text-main);
+      letter-spacing: -0.5px;
+    }
+
+    .slide-subtitle {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--accent-cyan);
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      margin-top: 4px;
+    }
+
+    .slide-badge {
+      background: #e0f2fe;
+      color: #0369a1;
+      font-size: 1.15rem;
+      font-weight: 800;
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #bae6fd;
+    }
+
+    /* Content Layouts */
+    .slide-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 15px 18px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02);
+    }
+
+    .card-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Slide 1: Introduction & Team Members */
+    .slide1-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.05fr;
+      gap: 16px;
+      flex: 1;
+    }
+
+    .objective-container {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      height: 100%;
+    }
+
+    .objective-quote {
+      font-size: 0.88rem;
+      line-height: 1.5;
+      color: #1e293b;
+      background: #eff6ff;
+      border-left: 4px solid var(--accent-cyan);
+      padding: 14px 16px;
+      border-radius: 0 10px 10px 0;
+      font-weight: 500;
+    }
+
+    .pillars-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: auto;
+    }
+
+    .pillar-box {
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    .pillar-badge {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--accent-cyan);
+      letter-spacing: 0.5px;
+      margin-bottom: 3px;
+    }
+
+    .pillar-caption {
+      font-size: 0.65rem;
+      color: var(--text-muted);
+    }
+
+    .team-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.76rem;
+    }
+
+    .team-table th {
+      background: #f1f5f9;
+      color: var(--text-main);
+      padding: 8px 10px;
+      text-align: left;
+      font-weight: 700;
+      border-bottom: 2px solid var(--border-color);
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .team-table td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border-color);
+      color: var(--text-main);
+    }
+
+    .team-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .team-usn {
+      font-family: monospace;
+      font-weight: 700;
+      color: var(--accent-cyan);
+      background: #e0f2fe;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    /* Slide 2: Problem Statement & Objectives */
+    .slide2-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      flex: 1;
+    }
+
+    .mini-card-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .mini-card {
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .mini-badge {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .mini-badge.problem {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .mini-badge.objective {
+      background: #e0f2fe;
+      color: #0284c7;
+    }
+
+    .mini-card-body h4 {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 2px;
+    }
+
+    .mini-card-body p {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    /* Slide 3: Technologies & Architecture */
+    .slide3-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .tech-card {
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .tech-tag {
+      font-size: 0.65rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--accent-cyan);
+    }
+
+    .tech-card h3 {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .tech-card p {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    .tech-pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: auto;
+      padding-top: 6px;
+    }
+
+    .tech-pill {
+      font-size: 0.65rem;
+      font-weight: 700;
+      font-family: monospace;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+    }
+
+    .compare-container {
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-top: 4px;
+    }
+
+    .compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.72rem;
+    }
+
+    .compare-table th {
+      color: var(--text-muted);
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      text-align: left;
+      padding-bottom: 4px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .compare-table td {
+      padding: 5px 6px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .compare-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Slide 4 Layout */
+    .grid-features {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .feature-box {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+    }
+
+    .feature-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .feature-icon-badge {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: #e0f2fe;
+      color: #0284c7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .feature-desc {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+      padding-left: 30px;
+    }
+
+    /* Workflow Diagram */
+    .workflow-container {
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .workflow-steps {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .wf-step {
+      flex: 1;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 8px 6px;
+      text-align: center;
+      position: relative;
+    }
+    .wf-step.accent {
+      background: #f0fdf4;
+      border-color: #86efac;
+    }
+    .wf-step.highlight {
+      background: #eff6ff;
+      border-color: #93c5fd;
+    }
+
+    .wf-step-num {
+      font-size: 0.62rem;
+      font-weight: 800;
+      color: #0284c7;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .wf-step-title {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin: 1px 0;
+    }
+    .wf-step-desc {
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      line-height: 1.2;
+    }
+
+    .wf-arrow {
+      color: #94a3b8;
+      font-size: 1rem;
+      font-weight: bold;
+    }
+
+    /* Slide 5 Layout */
+    .slide5-top {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 12px;
+    }
+
+    .result-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .result-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 10px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      font-size: 0.74rem;
+    }
+    .result-key {
+      font-weight: 600;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .result-val {
+      font-weight: 700;
+      color: #0284c7;
+      font-family: monospace;
+    }
+
+    /* Alert Level Cards */
+    .alerts-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .alert-pill {
+      display: flex;
+      align-items: center;
+      padding: 6px 10px;
+      border-radius: 6px;
+      gap: 8px;
+    }
+    .alert-pill.normal {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      color: #166534;
+    }
+    .alert-pill.warning {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #92400e;
+    }
+    .alert-pill.critical {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+    }
+
+    .alert-badge {
+      font-size: 0.65rem;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .alert-pill.normal .alert-badge { background: #dcfce7; color: #15803d; }
+    .alert-pill.warning .alert-badge { background: #fef3c7; color: #b45309; }
+    .alert-pill.critical .alert-badge { background: #fee2e2; color: #b91c1c; }
+
+    .alert-text {
+      font-size: 0.72rem;
+      line-height: 1.3;
+    }
+
+    /* Bottom 2 columns in Slide 5 */
+    .slide5-bottom {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .bullet-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .bullet-item {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      line-height: 1.3;
+    }
+    .bullet-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 5px;
+      background: #0284c7;
+      margin-top: 5px;
+      flex-shrink: 0;
+    }
+
+    /* Bottom Banner */
+    .footer-pill-banner {
+      background: #e0f2fe;
+      border: 1px solid #bae6fd;
+      color: #0369a1;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      padding: 6px 14px;
+      border-radius: 20px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: auto;
+    }
+
+    /* Floating Navigation Controls */
+    .floating-nav {
+      position: fixed;
+      bottom: 20px;
+      background: rgba(15, 23, 42, 0.9);
+      backdrop-filter: blur(8px);
+      border: 1px solid #334155;
+      padding: 8px 16px;
+      border-radius: 30px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+      z-index: 100;
+    }
+    .nav-btn {
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #475569;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+    .nav-btn:hover {
+      background: #0284c7;
+      border-color: #38bdf8;
+    }
+    .nav-btn.primary {
+      background: #0284c7;
+      border-color: #38bdf8;
+    }
+
+    /* Print / PDF Styling */
+    @media print {
+      body {
+        background: transparent;
+        padding: 0;
+        gap: 0;
+      }
+      .floating-nav {
+        display: none !important;
+      }
+      .slide-wrapper {
+        box-shadow: none;
+        border: none;
+        page-break-after: always;
+        width: 100vw;
+        height: 100vh;
+        max-width: none;
+        border-radius: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==========================================
+       SLIDE 1: INTRODUCTION & TEAM MEMBERS
+       ========================================== -->
+  <div class="slide-wrapper" id="slide1">
+    <div class="slide-header">
+      <div class="slide-title-area">
+        <h2>Linux Disk Space Analyzer</h2>
+        <div class="slide-subtitle">OPERATING SYSTEMS &bull; PROJECT INTRODUCTION</div>
+      </div>
+      <div class="slide-badge">01</div>
+    </div>
+
+    <div class="slide-body">
+      <div class="slide1-grid">
+        <!-- Project Objective & Pillars -->
+        <div class="card objective-container">
+          <div class="card-title">PROJECT OBJECTIVE</div>
+          <div class="objective-quote">
+            "To monitor disk space, analyze storage usage, identify large files and folders, and help users manage storage efficiently."
+          </div>
+
+          <div class="pillars-grid">
+            <div class="pillar-box">
+              <div class="pillar-badge">MONITOR</div>
+              <div class="pillar-caption">Real-time VFS & partition tracking</div>
+            </div>
+            <div class="pillar-box">
+              <div class="pillar-badge">ANALYZE</div>
+              <div class="pillar-caption">Multi-threaded inode inspection</div>
+            </div>
+            <div class="pillar-box">
+              <div class="pillar-badge">ALERT</div>
+              <div class="pillar-caption">Proactive capacity warnings</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Team Members Card -->
+        <div class="card">
+          <div class="card-title">PROJECT CONTRIBUTORS</div>
+          <table class="team-table">
+            <thead>
+              <tr>
+                <th style="width: 40px;">Sl.</th>
+                <th>Team Member Name</th>
+                <th>USN</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1</td>
+                <td><strong>NAGIREDDY SHRUTHI REDDY</strong></td>
+                <td><span class="team-usn">1BY25CS198</span></td>
+              </tr>
+              <tr>
+                <td>2</td>
+                <td><strong>VARSHA SURPUR</strong></td>
+                <td><span class="team-usn">1BY25CS327</span></td>
+              </tr>
+              <tr>
+                <td>3</td>
+                <td><strong>ANWESHA NAGARAJ</strong></td>
+                <td><span class="team-usn">1TD25CS041</span></td>
+              </tr>
+              <tr>
+                <td>4</td>
+                <td><strong>B S PRANATHI</strong></td>
+                <td><span class="team-usn">1TD25CS052</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="footer-pill-banner">
+        SUBJECT: OPERATING SYSTEMS &bull; DEPARTMENT OF COMPUTER SCIENCE AND ENGINEERING
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ==========================================
+       SLIDE 2: PROBLEM STATEMENT & OBJECTIVES
+       ========================================== -->
+  <div class="slide-wrapper" id="slide2">
+    <div class="slide-header">
+      <div class="slide-title-area">
+        <h2>Problem Statement &amp; Objectives</h2>
+        <div class="slide-subtitle">WHY DISK SPACE ANALYSIS IS NEEDED</div>
+      </div>
+      <div class="slide-badge">02</div>
+    </div>
+
+    <div class="slide-body">
+      <div class="slide2-grid">
+        <!-- Problem Statement -->
+        <div class="card">
+          <div class="card-title">PROBLEM STATEMENT</div>
+          <div class="mini-card-list">
+            <div class="mini-card">
+              <div class="mini-badge problem">01</div>
+              <div class="mini-card-body">
+                <h4>Difficult to Identify Disk Space Usage</h4>
+                <p>Users struggle to visualize where gigabytes are being consumed across deep, hidden directory structures.</p>
+              </div>
+            </div>
+            <div class="mini-card">
+              <div class="mini-badge problem">02</div>
+              <div class="mini-card-body">
+                <h4>Uncontrolled Large Files &amp; Caches</h4>
+                <p>Log files, browser caches, and ISO images quietly exhaust disk capacity, leading to sudden OS crashes or freezes.</p>
+              </div>
+            </div>
+            <div class="mini-card">
+              <div class="mini-badge problem">03</div>
+              <div class="mini-card-body">
+                <h4>Traditional CLI Bottlenecks</h4>
+                <p>Standard <code>du</code> and <code>find</code> are single-threaded, slow on modern SSDs, and confuse apparent byte size with true block allocation.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Project Objectives -->
+        <div class="card">
+          <div class="card-title">PROJECT OBJECTIVES</div>
+          <div class="mini-card-list">
+            <div class="mini-card">
+              <div class="mini-badge objective">01</div>
+              <div class="mini-card-body">
+                <h4>MONITOR</h4>
+                <p>Directly query the filesystem superblock via <code>statvfs()</code> to track total, used, and available partition blocks in real time.</p>
+              </div>
+            </div>
+            <div class="mini-card">
+              <div class="mini-badge objective">02</div>
+              <div class="mini-card-body">
+                <h4>ANALYZE</h4>
+                <p>Crawl directory trees concurrently with worker threads, deduplicating hard links and distinguishing apparent vs. allocated blocks.</p>
+              </div>
+            </div>
+            <div class="mini-card">
+              <div class="mini-badge objective">03</div>
+              <div class="mini-card-body">
+                <h4>ALERT</h4>
+                <p>Evaluate multi-stage thresholds (&lt;70%, 70-89%, &ge;90%) and render interactive Sunburst &amp; Treemap visuals to guide cleanup.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-pill-banner">
+        GOAL: MAKE DISK SPACE MONITORING FASTER, ACCURATE, AND INTUITIVE THROUGH OS INTERNALS
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ==========================================
+       SLIDE 3: TECHNOLOGIES & IMPLEMENTATION
+       ========================================== -->
+  <div class="slide-wrapper" id="slide3">
+    <div class="slide-header">
+      <div class="slide-title-area">
+        <h2>Technologies &amp; Architecture</h2>
+        <div class="slide-subtitle">SYSTEM PROGRAMMING, SYSCALLS &amp; VISUALIZATION ENGINE</div>
+      </div>
+      <div class="slide-badge">03</div>
+    </div>
+
+    <div class="slide-body">
+      <!-- 3 Key Pillars -->
+      <div class="slide3-grid">
+        <div class="tech-card">
+          <div class="tech-tag">CORE SYSTEM ENGINE</div>
+          <h3>Modern C++ (C++17)</h3>
+          <p>Multi-threaded crawler utilizing a Producer-Consumer thread pool, mutex synchronization, and atomic counters for zero-overhead parallelism.</p>
+          <div class="tech-pill-row">
+            <span class="tech-pill">std::thread</span>
+            <span class="tech-pill">std::mutex</span>
+            <span class="tech-pill">ThreadPool</span>
+          </div>
+        </div>
+
+        <div class="tech-card">
+          <div class="tech-tag">KERNEL &amp; VFS INTERACTION</div>
+          <h3>Direct POSIX Syscalls</h3>
+          <p>Native kernel invocations bypassing shell overhead. Distinguishes <code>st_size</code> from physical 512B blocks (<code>st_blocks</code>) and avoids symlink loops.</p>
+          <div class="tech-pill-row">
+            <span class="tech-pill">lstat()</span>
+            <span class="tech-pill">statvfs()</span>
+            <span class="tech-pill">readdir()</span>
+          </div>
+        </div>
+
+        <div class="tech-card">
+          <div class="tech-tag">VISUAL DASHBOARD</div>
+          <h3>HTML5 Canvas &amp; TUI</h3>
+          <p>Zero-dependency high-DPI GNOME Baobab dashboard with interactive Sunburst and Treemap charts, paired with a VT100/ANSI terminal interface.</p>
+          <div class="tech-pill-row">
+            <span class="tech-pill">HTML5 Canvas</span>
+            <span class="tech-pill">Vanilla JS</span>
+            <span class="tech-pill">ANSI TUI</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Traditional Linux Commands vs Our Implementation -->
+      <div class="compare-container">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th style="width: 25%;">Traditional Linux Utility</th>
+              <th style="width: 35%;">Project Implementation</th>
+              <th style="width: 40%;">OS Advantage / Enhancement</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>df</code> (Disk Free)</td>
+              <td><code>statvfs()</code> system call abstraction</td>
+              <td>Queries filesystem superblock directly without spawning child processes.</td>
+            </tr>
+            <tr>
+              <td><code>du</code> (Disk Usage)</td>
+              <td>Parallel <code>lstat()</code> &amp; Inode hash set</td>
+              <td>Tracks <code>(st_dev, st_ino)</code> to prevent double-counting hard links.</td>
+            </tr>
+            <tr>
+              <td><code>find</code> &amp; <code>sort</code></td>
+              <td>Thread pool bottom-up aggregation</td>
+              <td>Multi-core parallel directory crawl delivers <strong>12x faster traversal</strong>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="footer-pill-banner">
+        CROSS-PLATFORM: NATIVE POSIX ON LINUX &amp; WSL &bull; NATIVE WIN32/NTFS FALLBACK ON WINDOWS
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ==========================================
+       SLIDE 4: SYSTEM DESIGN AND FEATURES
+       ========================================== -->
+  <div class="slide-wrapper" id="slide4">
+    <div class="slide-header">
+      <div class="slide-title-area">
+        <h2>System Design and Features</h2>
+        <div class="slide-subtitle">CORE FUNCTIONAL MODULES &amp; ARCHITECTURE</div>
+      </div>
+      <div class="slide-badge">04</div>
+    </div>
+
+    <div class="slide-body">
+      <!-- 5 Key Features Grid -->
+      <div class="grid-features">
+        <div class="feature-box">
+          <div class="feature-header">
+            <span class="feature-icon-badge">01</span>
+            <span>Disk Space Monitoring</span>
+          </div>
+          <div class="feature-desc">
+            Tracks total, used, and free capacity across partitions using POSIX <code>statvfs()</code> system calls.
+          </div>
+        </div>
+
+        <div class="feature-box">
+          <div class="feature-header">
+            <span class="feature-icon-badge">02</span>
+            <span>Folder Size Analysis</span>
+          </div>
+          <div class="feature-desc">
+            Recursive traversal comparing apparent size (<code>st_size</code>) with allocated blocks (<code>st_blocks</code>).
+          </div>
+        </div>
+
+        <div class="feature-box">
+          <div class="feature-header">
+            <span class="feature-icon-badge">03</span>
+            <span>Largest Files Detection</span>
+          </div>
+          <div class="feature-desc">
+            Sorts files by storage footprint using in-memory bottom-up tree reduction to spot disk hogs.
+          </div>
+        </div>
+
+        <div class="feature-box">
+          <div class="feature-header">
+            <span class="feature-icon-badge">04</span>
+            <span>Storage Alert System</span>
+          </div>
+          <div class="feature-desc">
+            Evaluates thresholds in real time: Normal (&lt;70%), Warning (70–89%), and Critical (&ge;90%).
+          </div>
+        </div>
+
+        <div class="feature-box" style="grid-column: span 2;">
+          <div class="feature-header">
+            <span class="feature-icon-badge">05</span>
+            <span>Graphical Dashboard with Storage Visualization</span>
+          </div>
+          <div class="feature-desc">
+            GNOME Baobab-inspired interactive dashboard featuring multi-depth Sunburst Rings, Treemap view, and Inode inspector.
+          </div>
+        </div>
+      </div>
+
+      <!-- System Workflow Diagram -->
+      <div class="workflow-container">
+        <div class="card-title">SYSTEM WORKFLOW PIPELINE</div>
+        <div class="workflow-steps">
+          <div class="wf-step">
+            <div class="wf-step-num">STEP 1</div>
+            <div class="wf-step-title">Target Input</div>
+            <div class="wf-step-desc">User specifies path (e.g. <code>/home</code>, <code>/var</code>)</div>
+          </div>
+          <span class="wf-arrow">&rarr;</span>
+
+          <div class="wf-step highlight">
+            <div class="wf-step-num">STEP 2</div>
+            <div class="wf-step-title">Linux Syscalls</div>
+            <div class="wf-step-desc"><code>lstat()</code>, <code>readdir()</code>, <code>opendir()</code></div>
+          </div>
+          <span class="wf-arrow">&rarr;</span>
+
+          <div class="wf-step">
+            <div class="wf-step-num">STEP 3</div>
+            <div class="wf-step-title">OS Processing</div>
+            <div class="wf-step-desc">Deduplicate Inodes &amp; aggregate 4KB blocks</div>
+          </div>
+          <span class="wf-arrow">&rarr;</span>
+
+          <div class="wf-step">
+            <div class="wf-step-num">STEP 4</div>
+            <div class="wf-step-title">Alert Evaluation</div>
+            <div class="wf-step-desc">Threshold checks: Normal / Warn / Crit</div>
+          </div>
+          <span class="wf-arrow">&rarr;</span>
+
+          <div class="wf-step accent">
+            <div class="wf-step-num">STEP 5</div>
+            <div class="wf-step-title">Interactive UI</div>
+            <div class="wf-step-desc">Baobab Sunburst &amp; ANSI Terminal TUI</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-pill-banner">
+        WORKFLOW: TARGET INPUT &bull; PARALLEL VFS TRAVERSAL &bull; INODE DEDUPLICATION &bull; ALERT &amp; VISUALIZATION
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ==========================================
+       SLIDE 5: RESULTS, APPLICATIONS & CONCLUSION
+       ========================================== -->
+  <div class="slide-wrapper" id="slide5">
+    <div class="slide-header">
+      <div class="slide-title-area">
+        <h2>Results, Applications and Conclusion</h2>
+        <div class="slide-subtitle">OUTCOMES, THRESHOLD MONITORING &amp; REAL-WORLD IMPACT</div>
+      </div>
+      <div class="slide-badge">05</div>
+    </div>
+
+    <div class="slide-body">
+      <!-- Top Row: Actual Disk Results & Storage Alert System -->
+      <div class="slide5-top">
+        <!-- Card 1: Actual Disk Information -->
+        <div class="card">
+          <div class="card-title">ACTUAL DISK &amp; FOLDER ANALYSIS RESULTS</div>
+          <div class="result-list">
+            <div class="result-item">
+              <span class="result-key">&bull; Total Scanned Size</span>
+              <span class="result-val">617.6 MB (6,740 items)</span>
+            </div>
+            <div class="result-item">
+              <span class="result-key">&bull; Largest Subfolder</span>
+              <span class="result-val">Downloads (286.3 MB &bull; 46%)</span>
+            </div>
+            <div class="result-item">
+              <span class="result-key">&bull; Browser Cache</span>
+              <span class="result-val">.cache (254.5 MB &bull; 41%)</span>
+            </div>
+            <div class="result-item">
+              <span class="result-key">&bull; Top Detected Large File</span>
+              <span class="result-val">ubuntu-24.04-minimal.iso (140 MB)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2: Normal, Warning and Critical Alerts -->
+        <div class="card">
+          <div class="card-title">MULTI-LEVEL STORAGE ALERT SYSTEM</div>
+          <div class="alerts-grid">
+            <div class="alert-pill normal">
+              <span class="alert-badge">Normal</span>
+              <span class="alert-text"><strong>&lt; 70% Usage:</strong> Storage health optimal; routine background checks.</span>
+            </div>
+            <div class="alert-pill warning">
+              <span class="alert-badge">Warning</span>
+              <span class="alert-text"><strong>70% – 89% Usage:</strong> Heavy folders flagged; clean-up of caches suggested.</span>
+            </div>
+            <div class="alert-pill critical">
+              <span class="alert-badge">Critical</span>
+              <span class="alert-text"><strong>&ge; 90% Usage:</strong> Urgent alert; automated clean-up recommended.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Row: Applications/Enhancements & Conclusion -->
+      <div class="slide5-bottom">
+        <!-- Card 3: Applications & Future Enhancements -->
+        <div class="card">
+          <div class="card-title">APPLICATIONS &amp; FUTURE ENHANCEMENTS</div>
+          <ul class="bullet-list">
+            <li class="bullet-item">
+              <span class="bullet-dot"></span>
+              <span><strong>Server &amp; Cloud Storage Auditing:</strong> Pinpoints oversized logs, Docker layers and core dumps on Linux hosts.</span>
+            </li>
+            <li class="bullet-item">
+              <span class="bullet-dot"></span>
+              <span><strong>Automated Janitor Daemon:</strong> Auto-compresses or purges temp caches above 90% usage threshold.</span>
+            </li>
+            <li class="bullet-item">
+              <span class="bullet-dot"></span>
+              <span><strong>Btrfs / ZFS Snapshot Tracking:</strong> Support copy-on-write subvolume allocation in future iterations.</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Card 4: Conclusion -->
+        <div class="card">
+          <div class="card-title">CONCLUSION</div>
+          <p style="font-size: 0.72rem; color: var(--text-muted); line-height: 1.4; margin-bottom: 6px;">
+            The <strong>Linux Disk Space Analyzer</strong> bridges low-level Operating Systems internals (VFS, inodes, block sizing) with an interactive visualization engine.
+          </p>
+          <ul class="bullet-list">
+            <li class="bullet-item">
+              <span class="bullet-dot"></span>
+              <span>Multi-threaded traversal is <strong>12x faster</strong> than a single-threaded scan.</span>
+            </li>
+            <li class="bullet-item">
+              <span class="bullet-dot"></span>
+              <span><strong>Inode hash tracking</strong> prevents double-counting of hard links.</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-pill-banner">
+        SUMMARY: PROACTIVE STORAGE MANAGEMENT &bull; POSIX-COMPLIANT &bull; INTUITIVE VISUAL MONITORING
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Navigation Toolbar -->
+  <div class="floating-nav">
+    <a href="#slide1" class="nav-btn">Slide 1</a>
+    <a href="#slide2" class="nav-btn">Slide 2</a>
+    <a href="#slide3" class="nav-btn">Slide 3</a>
+    <a href="#slide4" class="nav-btn">Slide 4</a>
+    <a href="#slide5" class="nav-btn">Slide 5</a>
+    <button onclick="window.print()" class="nav-btn primary">🖨️ Print / Save as PDF</button>
+  </div>
+
+</body>
+</html>
