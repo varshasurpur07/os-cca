@@ -24,7 +24,7 @@ An interactive, high-performance **Linux Disk Space Analyzer** engineered in mod
 
 ---
 
-## 🚀 Key Features
+##  Key Features
 
 - **GNOME Baobab Dashboard (GUI)**: Pixel-perfect recreation of the GNOME Disk Usage Analyzer with an interactive multi-ring Sunburst (Rings Chart), Squarified Treemap, working back/breadcrumb navigation, live directory scanner, and an OS Inode Inspector modal.
 - **Multi-Threaded Parallel Traversal Engine**: Uses a configurable worker Thread Pool (`std::thread`, `std::mutex`, `std::condition_variable`) to scan large directory trees concurrently across CPU hardware cores.
@@ -39,7 +39,7 @@ An interactive, high-performance **Linux Disk Space Analyzer** engineered in mod
 
 ---
 
-## 🧠 Operating Systems Concepts Demonstrated
+##  Operating Systems Concepts Demonstrated
 
 | OS Concept | Implementation in Project |
 | :--- | :--- |
@@ -52,7 +52,7 @@ An interactive, high-performance **Linux Disk Space Analyzer** engineered in mod
 
 ---
 
-## 🏗️ Architecture Overview
+##  Architecture Overview
 
 ```
                       +-----------------------------+
@@ -87,7 +87,7 @@ An interactive, high-performance **Linux Disk Space Analyzer** engineered in mod
 
 ---
 
-## 📂 Project Structure
+##  Project Structure
 
 ```
 linux-disk-space-analyzer/
@@ -111,7 +111,7 @@ linux-disk-space-analyzer/
 
 ---
 
-## 🛠️ Build and Installation
+##  Build and Installation
 
 ### 1. Build on Linux / macOS (GCC / Clang)
 
@@ -141,7 +141,7 @@ cmake --build build
 
 ---
 
-## 🖥️ GNOME Baobab Visual Dashboard (Web & Desktop GUI)
+##  GNOME Baobab Visual Dashboard (Web & Desktop GUI)
 
 The project includes an interactive, pixel-perfect recreation of **GNOME Baobab (Disk Usage Analyzer)** matching the official desktop environment:
 
@@ -167,7 +167,7 @@ python -m http.server 8000
 
 ---
 
-## 💻 Usage Instructions
+##  Usage Instructions
 
 ### Interactive TUI Mode (Default)
 
@@ -200,7 +200,7 @@ Export scan hierarchy to JSON:
 
 ---
 
-## 🎮 TUI Keybindings
+##  TUI Keybindings
 
 | Key | Action | OS Concept / Rationale |
 | :---: | :--- | :--- |
@@ -218,7 +218,7 @@ Export scan hierarchy to JSON:
 
 ---
 
-## 📊 Sample Output
+##  Sample Output
 
 ### TUI Screen Interface
 ```
