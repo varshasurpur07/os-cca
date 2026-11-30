@@ -7,10 +7,10 @@ Academic Year: 2026–27
 
 Submitted by:
 
-Varsha Surpur – 1BY25CS327
-BS Pranathi – 1TD25CS052  
-Anwesha Nagaraj - 1TD25CS041 
-Nagireddy Shruthi Reddy - 1BY25CS198 
+1) Varsha Surpur – 1BY25CS327
+2) BS Pranathi – 1TD25CS052  
+3) Anwesha Nagaraj - 1TD25CS041 
+4) Nagireddy Shruthi Reddy - 1BY25CS198 
 Under the Guidance of:
 
 Prof. Indrakumar, Department of Computer Science and Engineering
