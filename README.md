@@ -1,3 +1,21 @@
+Course / Mini-Project in Computer Science and Engineering
+BMS Institute of Technology & Management (BMSIT&M)
+Autonomous Institution under VTU, Yelahanka, Bengaluru – 560064
+Academic Year: 2026–27
+
+Submitted by:
+
+Varsha Surpur – 1BY25CS327
+BS Pranathi – 1TD25CS052  
+Anwesha Nagaraj - 1TD25CS041 
+Nagireddy Shruthi Reddy - 1BY25CS198 
+Under the Guidance of:
+
+Prof. Indrakumar, Department of Computer Science and Engineering
+
+---
+
+
 # Linux Disk Space Analyzer
 
 An interactive, high-performance **Linux Disk Space Analyzer** engineered in modern C++ (C++17) as an Operating Systems course project. It provides an intuitive Terminal User Interface (TUI) reminiscent of `ncdu` / `baobab`, powered by a multi-threaded parallel directory scanner and direct POSIX system call abstractions.
