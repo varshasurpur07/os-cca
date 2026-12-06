@@ -20,7 +20,7 @@ Prof. Indrakumar, Department of Computer Science and Engineering
 
 A multi-threaded **Linux Disk Space Analyzer** written in C++17 using direct POSIX system calls (`lstat`, `opendir`, `readdir`, `statvfs`, `unlink`, `rmdir`), an interactive ANSI/VT100 Terminal User Interface (TUI), and a GNOME Baobab-inspired web dashboard.
 
-> Detailed OS theory, benchmarks, and viva Q&A are available in [docs/REPORT.md](docs/REPORT.md).
+> Detailed OS theory and benchmarks are available in [docs/REPORT.md](docs/REPORT.md).
 
 ---
 
