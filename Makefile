@@ -1,5 +1,6 @@
 CXX ?= g++
 CXXFLAGS ?= -std=c++17 -Wall -Wextra -Wpedantic -O2 -pthread -Iinclude
+LDFLAGS ?= -pthread
 TARGET = disk_analyzer
 
 SRCDIR = src
@@ -9,29 +10,21 @@ OBJDIR = obj
 SOURCES = $(wildcard $(SRCDIR)/*.cpp)
 OBJECTS = $(patsubst $(SRCDIR)/%.cpp, $(OBJDIR)/%.o, $(SOURCES))
 
-ifeq ($(OS),Windows_NT)
-    MKDIR = if not exist $(OBJDIR) mkdir $(OBJDIR)
-    RM = rm -rf
-else
-    MKDIR = mkdir -p $(OBJDIR)
-    RM = rm -rf
-endif
-
 .PHONY: all clean run test cli help
 
 all: $(TARGET)
 
 $(TARGET): $(OBJECTS)
-	$(CXX) $(CXXFLAGS) -o $@ $^
+	$(CXX) $(CXXFLAGS) -o $@ $^ $(LDFLAGS)
 
 $(OBJDIR)/%.o: $(SRCDIR)/%.cpp | $(OBJDIR)
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 
 $(OBJDIR):
-	$(MKDIR)
+	mkdir -p $(OBJDIR)
 
 clean:
-	$(RM) $(OBJDIR) $(TARGET) $(TARGET).exe scan_output.json
+	rm -rf $(OBJDIR) $(TARGET) scan_data.json scan_output.json
 
 run: $(TARGET)
 	./$(TARGET)
@@ -41,7 +34,7 @@ cli: $(TARGET)
 
 test: $(TARGET)
 	@echo "Running verification test on current directory in CLI mode..."
-	./$(TARGET) --cli --apparent -e scan_output.json .
+	./$(TARGET) --cli --apparent -e scan_data.json .
 	@echo "Verification completed successfully."
 
 help:
@@ -49,5 +42,5 @@ help:
 	@echo "  make        - Build the disk_analyzer executable"
 	@echo "  make run    - Build and launch interactive TUI"
 	@echo "  make cli    - Build and run non-interactive CLI summary"
-	@echo "  make test   - Run automated verification test"
-	@echo "  make clean  - Remove object files and binaries"
+	@echo "  make test   - Build and test CLI + JSON export"
+	@echo "  make clean  - Remove build artifacts and generated JSON"

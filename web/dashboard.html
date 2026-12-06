@@ -837,12 +837,13 @@
       <select id="datasetSelect" class="ribbon-btn" style="outline:none;" onchange="handleDatasetChange(this.value)">
         <option value="baobab_screenshot" selected>📷 Preset: Home Folder (Screenshot)</option>
         <option value="linux_root">🐧 Preset: Linux Root (/)</option>
+        <option value="live_scan">📊 Latest Scan (scan_data.json)</option>
         <option value="custom_json">📄 Upload Custom JSON...</option>
       </select>
       <input type="file" id="jsonFileInput" accept=".json" style="display:none" onchange="handleJsonUpload(event)">
 
       <!-- Live Real Directory Scanner Button -->
-      <button class="ribbon-btn highlight" onclick="triggerRealDirectoryScan()" title="Scan ANY actual directory on your Windows/Linux machine in real time!">
+      <button class="ribbon-btn highlight" onclick="triggerRealDirectoryScan()" title="Scan any local directory on your Linux machine in real time!">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <circle cx="11" cy="11" r="8"></circle>
           <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
@@ -2376,9 +2377,57 @@ struct stat {
         expandedPaths.clear();
         updateUI();
         showToast("Loaded Preset: Linux Root (/)");
+      } else if (val === "live_scan") {
+        tryLoadLocalScanJson(true);
       } else if (val === "custom_json") {
         document.getElementById("jsonFileInput").click();
       }
+    }
+
+    function normalizeScanNode(raw) {
+      return {
+        name: raw.name === "." ? "Root" : raw.name,
+        path: raw.path || raw.name,
+        type: raw.type && raw.type.trim() === "DIR" ? "dir" : "file",
+        apparent_bytes: raw.apparent_bytes || raw.size || 0,
+        allocated_bytes: raw.allocated_bytes !== undefined ? raw.allocated_bytes : (raw.apparent_bytes || 0),
+        inode: raw.inode || 0,
+        items: raw.files !== undefined ? (raw.files + (raw.subdirs || 0)) : (raw.items || 0),
+        modified: "Today",
+        children: raw.children ? raw.children.map(normalizeScanNode) : []
+      };
+    }
+
+    function applyParsedScanData(parsed, label) {
+      rootData = normalizeScanNode(parsed);
+      assignColorsRecursive(rootData, 0, 0);
+      currentNode = rootData;
+      pathHistory = [rootData];
+      historyIndex = 0;
+      expandedPaths.clear();
+      updateUI();
+      showToast(label);
+    }
+
+    async function tryLoadLocalScanJson(notifyOnFail = false) {
+      const candidates = ["../scan_data.json", "scan_data.json"];
+      for (const url of candidates) {
+        try {
+          const res = await fetch(url, { cache: "no-store" });
+          if (res.ok) {
+            const parsed = await res.json();
+            document.getElementById("datasetSelect").value = "live_scan";
+            applyParsedScanData(parsed, `Loaded live scan from ${url}`);
+            return true;
+          }
+        } catch (err) {
+          // Ignore fetch errors (e.g., when opened via file:// without HTTP server)
+        }
+      }
+      if (notifyOnFail) {
+        showToast("No scan_data.json found over HTTP. Run ./run.sh or upload JSON manually.");
+      }
+      return false;
     }
 
     function handleJsonUpload(e) {
@@ -2389,26 +2438,7 @@ struct stat {
       reader.onload = (event) => {
         try {
           const parsed = JSON.parse(event.target.result);
-          function normalizeNode(raw) {
-            return {
-              name: raw.name === "." ? "Root" : raw.name,
-              path: raw.path || raw.name,
-              type: raw.type && raw.type.trim() === "DIR" ? "dir" : "file",
-              apparent_bytes: raw.apparent_bytes || raw.size || 0,
-              allocated_bytes: raw.allocated_bytes || (raw.apparent_bytes || 0),
-              items: raw.files !== undefined ? (raw.files + (raw.subdirs || 0)) : (raw.items || 0),
-              modified: "Today",
-              children: raw.children ? raw.children.map(normalizeNode) : []
-            };
-          }
-          rootData = normalizeNode(parsed);
-          assignColorsRecursive(rootData, 0, 0);
-          currentNode = rootData;
-          pathHistory = [rootData];
-          historyIndex = 0;
-          expandedPaths.clear();
-          updateUI();
-          showToast(`Successfully imported: ${file.name}`);
+          applyParsedScanData(parsed, `Successfully imported: ${file.name}`);
         } catch (err) {
           alert("Invalid JSON format: " + err.message);
         }
@@ -2570,6 +2600,7 @@ struct stat {
 
     resizeCanvas();
     updateUI();
+    tryLoadLocalScanJson(false);
   </script>
 </body>
 </html>

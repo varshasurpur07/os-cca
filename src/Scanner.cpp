@@ -52,12 +52,8 @@ std::shared_ptr<FileItem> Scanner::scan(const std::string& root_path, ProgressCa
         }
 
         std::string base_path = dir_node->full_path;
-        if (!base_path.empty() && base_path.back() != '/' && base_path.back() != '\\') {
-#ifdef _WIN32
-            base_path += "\\";
-#else
+        if (!base_path.empty() && base_path.back() != '/') {
             base_path += "/";
-#endif
         }
 
         if (on_progress) {

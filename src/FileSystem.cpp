@@ -7,22 +7,11 @@
 #include <iomanip>
 #include <algorithm>
 
-#ifdef _WIN32
-    #include <windows.h>
-    #include <io.h>
-    #include <direct.h>
-    #include <sys/types.h>
-    #include <sys/stat.h>
-    #include <dirent.h>
-#else
-    #include <sys/types.h>
-    #include <sys/stat.h>
-    #include <sys/statvfs.h>
-    #include <dirent.h>
-    #include <unistd.h>
-    #include <pwd.h>
-    #include <grp.h>
-#endif
+#include <sys/types.h>
+#include <sys/stat.h>
+#include <sys/statvfs.h>
+#include <dirent.h>
+#include <unistd.h>
 
 namespace DiskAnalyzer {
 
@@ -30,12 +19,12 @@ bool FileSystem::get_metadata(const std::string& path, FileItem& out_item) {
     out_item.full_path = path;
     
     // Extract base name
-    size_t last_slash = path.find_last_of("/\\");
+    size_t last_slash = path.find_last_of('/');
     if (last_slash != std::string::npos && last_slash + 1 < path.size()) {
         out_item.name = path.substr(last_slash + 1);
     } else if (last_slash != std::string::npos && path.size() > 1) {
         // Trailing slash
-        size_t prev_slash = path.find_last_of("/\\", last_slash - 1);
+        size_t prev_slash = path.find_last_of('/', last_slash - 1);
         if (prev_slash != std::string::npos) {
             out_item.name = path.substr(prev_slash + 1, last_slash - prev_slash - 1);
         } else {
@@ -45,7 +34,6 @@ bool FileSystem::get_metadata(const std::string& path, FileItem& out_item) {
         out_item.name = path;
     }
 
-#ifndef _WIN32
     // POSIX Implementation using lstat (does NOT follow symlinks)
     struct stat st;
     if (lstat(path.c_str(), &st) != 0) {
@@ -82,57 +70,6 @@ bool FileSystem::get_metadata(const std::string& path, FileItem& out_item) {
     }
 
     return true;
-
-#else
-    // Windows / MinGW Implementation
-    struct __stat64 st;
-    if (_stat64(path.c_str(), &st) != 0) {
-        return false;
-    }
-
-    out_item.apparent_size = static_cast<uint64_t>(st.st_size);
-    // Align to 4096-byte cluster size for physical allocation estimate
-    uint64_t cluster_size = 4096;
-    out_item.allocated_size = ((out_item.apparent_size + cluster_size - 1) / cluster_size) * cluster_size;
-    out_item.inode = static_cast<uint64_t>(st.st_ino);
-    out_item.dev_id = static_cast<uint64_t>(st.st_dev);
-    out_item.nlink = static_cast<uint32_t>(st.st_nlink);
-    out_item.mode = static_cast<uint32_t>(st.st_mode);
-    out_item.uid = 0;
-    out_item.gid = 0;
-    out_item.mtime = static_cast<int64_t>(st.st_mtime);
-
-    // Retrieve Windows file ID (inode equivalent) and hardlinks if possible
-    HANDLE hFile = CreateFileA(
-        path.c_str(),
-        0,
-        FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
-        NULL,
-        OPEN_EXISTING,
-        FILE_FLAG_BACKUP_SEMANTICS,
-        NULL
-    );
-
-    if (hFile != INVALID_HANDLE_VALUE) {
-        BY_HANDLE_FILE_INFORMATION bhfi;
-        if (GetFileInformationByHandle(hFile, &bhfi)) {
-            out_item.inode = (static_cast<uint64_t>(bhfi.nFileIndexHigh) << 32) | bhfi.nFileIndexLow;
-            out_item.dev_id = static_cast<uint64_t>(bhfi.dwVolumeSerialNumber);
-            out_item.nlink = static_cast<uint32_t>(bhfi.nNumberOfLinks);
-        }
-        CloseHandle(hFile);
-    }
-
-    if ((st.st_mode & _S_IFDIR) != 0) {
-        out_item.type = NodeType::Directory;
-    } else if ((st.st_mode & _S_IFREG) != 0) {
-        out_item.type = NodeType::RegularFile;
-    } else {
-        out_item.type = NodeType::Other;
-    }
-
-    return true;
-#endif
 }
 
 bool FileSystem::list_directory(const std::string& dir_path, std::vector<std::string>& out_entries) {
@@ -159,7 +96,6 @@ FilesystemInfo FileSystem::get_filesystem_info(const std::string& path) {
     FilesystemInfo info;
     info.mount_point = path;
 
-#ifndef _WIN32
     struct statvfs vfs;
     if (statvfs(path.c_str(), &vfs) == 0) {
         uint64_t frsize = (vfs.f_frsize > 0) ? vfs.f_frsize : vfs.f_bsize;
@@ -171,33 +107,16 @@ FilesystemInfo FileSystem::get_filesystem_info(const std::string& path) {
         info.free_inodes = vfs.f_ffree;
         info.fs_type = "POSIX (VFS)";
     }
-#else
-    ULARGE_INTEGER free_bytes_avail, total_bytes, total_free_bytes;
-    if (GetDiskFreeSpaceExA(path.c_str(), &free_bytes_avail, &total_bytes, &total_free_bytes)) {
-        info.total_space = total_bytes.QuadPart;
-        info.free_space = total_free_bytes.QuadPart;
-        info.available_space = free_bytes_avail.QuadPart;
-        info.fs_type = "NTFS / FAT";
-    }
-#endif
 
     return info;
 }
 
 bool FileSystem::remove_entry(const std::string& path, bool is_directory) {
-#ifndef _WIN32
     if (is_directory) {
         return (rmdir(path.c_str()) == 0);
     } else {
         return (unlink(path.c_str()) == 0);
     }
-#else
-    if (is_directory) {
-        return (_rmdir(path.c_str()) == 0);
-    } else {
-        return (_unlink(path.c_str()) == 0);
-    }
-#endif
 }
 
 std::string FileSystem::format_bytes(uint64_t bytes) {
@@ -230,7 +149,6 @@ std::string FileSystem::format_permissions(uint32_t mode, NodeType type) {
     else if (type == NodeType::BlockDevice) perm[0] = 'b';
     else if (type == NodeType::CharDevice)  perm[0] = 'c';
 
-#ifndef _WIN32
     // User
     if (mode & S_IRUSR) perm[1] = 'r';
     if (mode & S_IWUSR) perm[2] = 'w';
@@ -243,17 +161,6 @@ std::string FileSystem::format_permissions(uint32_t mode, NodeType type) {
     if (mode & S_IROTH) perm[7] = 'r';
     if (mode & S_IWOTH) perm[8] = 'w';
     if (mode & S_IXOTH) perm[9] = 'x';
-#else
-    if (mode & _S_IREAD) {
-        perm[1] = 'r'; perm[4] = 'r'; perm[7] = 'r';
-    }
-    if (mode & _S_IWRITE) {
-        perm[2] = 'w'; perm[5] = 'w'; perm[8] = 'w';
-    }
-    if (mode & _S_IEXEC) {
-        perm[3] = 'x'; perm[6] = 'x'; perm[9] = 'x';
-    }
-#endif
 
     return perm;
 }

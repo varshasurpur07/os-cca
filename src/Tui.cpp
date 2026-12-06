@@ -6,14 +6,9 @@
 #include <iomanip>
 #include <algorithm>
 
-#ifdef _WIN32
-    #include <windows.h>
-    #include <conio.h>
-#else
-    #include <termios.h>
-    #include <unistd.h>
-    #include <sys/ioctl.h>
-#endif
+#include <termios.h>
+#include <unistd.h>
+#include <sys/ioctl.h>
 
 namespace DiskAnalyzer {
 
@@ -28,13 +23,6 @@ Tui::~Tui() {
 void Tui::init_terminal() {
     if (is_initialized) return;
 
-#ifdef _WIN32
-    HANDLE hOut = GetStdHandle(STD_OUTPUT_HANDLE);
-    DWORD out_mode = 0;
-    if (GetConsoleMode(hOut, &out_mode)) {
-        SetConsoleMode(hOut, out_mode | ENABLE_VIRTUAL_TERMINAL_PROCESSING);
-    }
-#else
     struct termios raw;
     struct termios* orig = new struct termios();
     tcgetattr(STDIN_FILENO, orig);
@@ -44,7 +32,6 @@ void Tui::init_terminal() {
     raw.c_cc[VTIME] = 0;
     tcsetattr(STDIN_FILENO, TCSAFLUSH, &raw);
     original_termios_ptr = orig;
-#endif
 
     // Switch to alternate screen buffer, hide cursor
     std::cout << "\033[?1049h\033[?25l" << std::flush;
@@ -57,14 +44,12 @@ void Tui::restore_terminal() {
     // Show cursor, restore primary screen buffer
     std::cout << "\033[?25h\033[?1049l\033[0m" << std::flush;
 
-#ifndef _WIN32
     if (original_termios_ptr) {
         struct termios* orig = static_cast<struct termios*>(original_termios_ptr);
         tcsetattr(STDIN_FILENO, TCSAFLUSH, orig);
         delete orig;
         original_termios_ptr = nullptr;
     }
-#endif
 
     is_initialized = false;
 }
@@ -73,20 +58,11 @@ void Tui::get_terminal_size(int& rows, int& cols) {
     rows = 24;
     cols = 80;
 
-#ifdef _WIN32
-    CONSOLE_SCREEN_BUFFER_INFO csbi;
-    HANDLE hOut = GetStdHandle(STD_OUTPUT_HANDLE);
-    if (GetConsoleScreenBufferInfo(hOut, &csbi)) {
-        cols = csbi.srWindow.Right - csbi.srWindow.Left + 1;
-        rows = csbi.srWindow.Bottom - csbi.srWindow.Top + 1;
-    }
-#else
     struct winsize ws;
     if (ioctl(STDOUT_FILENO, TIOCGWINSZ, &ws) == 0 && ws.ws_col > 0) {
         cols = ws.ws_col;
         rows = ws.ws_row;
     }
-#endif
     if (cols < 40) cols = 40;
     if (rows < 10) rows = 10;
 }
@@ -94,30 +70,6 @@ void Tui::get_terminal_size(int& rows, int& cols) {
 KeyEvent Tui::read_key() {
     KeyEvent ev;
 
-#ifdef _WIN32
-    int ch = _getch();
-    if (ch == 0 || ch == 0xE0) {
-        int code = _getch();
-        switch (code) {
-            case 72: ev.code = KeyCode::Up; break;
-            case 80: ev.code = KeyCode::Down; break;
-            case 75: ev.code = KeyCode::Left; break;
-            case 77: ev.code = KeyCode::Right; break;
-            case 73: ev.code = KeyCode::PageUp; break;
-            case 81: ev.code = KeyCode::PageDown; break;
-            default: ev.code = KeyCode::None; break;
-        }
-    } else if (ch == 13) {
-        ev.code = KeyCode::Enter;
-    } else if (ch == 8) {
-        ev.code = KeyCode::Backspace;
-    } else if (ch == 27) { // ESC
-        ev.code = KeyCode::Quit;
-    } else {
-        ev.code = KeyCode::KeyChar;
-        ev.ch = static_cast<char>(ch);
-    }
-#else
     char c = 0;
     if (read(STDIN_FILENO, &c, 1) <= 0) {
         ev.code = KeyCode::None;
@@ -142,12 +94,14 @@ KeyEvent Tui::read_key() {
                 case 'C': ev.code = KeyCode::Right; break;
                 case 'D': ev.code = KeyCode::Left; break;
                 case '5': 
-                    read(STDIN_FILENO, &seq[2], 1); // consume '~'
-                    ev.code = KeyCode::PageUp; 
+                    if (read(STDIN_FILENO, &seq[2], 1) > 0) {
+                        ev.code = KeyCode::PageUp;
+                    }
                     break;
                 case '6': 
-                    read(STDIN_FILENO, &seq[2], 1); // consume '~'
-                    ev.code = KeyCode::PageDown; 
+                    if (read(STDIN_FILENO, &seq[2], 1) > 0) {
+                        ev.code = KeyCode::PageDown;
+                    }
                     break;
                 default: ev.code = KeyCode::None; break;
             }
@@ -160,7 +114,6 @@ KeyEvent Tui::read_key() {
         ev.code = KeyCode::KeyChar;
         ev.ch = c;
     }
-#endif
 
     return ev;
 }

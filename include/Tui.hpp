@@ -31,10 +31,10 @@ struct KeyEvent {
  * @brief Interactive Terminal User Interface (TUI) Engine.
  *
  * Built with pure ANSI/VT100 escape sequences for zero-dependency portability
- * across Linux terminals and modern Windows terminals.
+ * across Linux terminals.
  *
  * Demonstrates:
- * - Terminal I/O & Raw Mode (POSIX termios / Windows Console APIs)
+ * - Terminal I/O & Raw Mode (POSIX termios)
  * - Real-time state-driven UI rendering
  * - Filesystem navigation & interactive drill-down
  */
@@ -90,11 +90,7 @@ private:
 
     // Terminal raw mode state
     bool is_initialized = false;
-#ifdef _WIN32
-    unsigned long original_console_mode = 0;
-#else
     void* original_termios_ptr = nullptr;
-#endif
 };
 
 } // namespace DiskAnalyzer

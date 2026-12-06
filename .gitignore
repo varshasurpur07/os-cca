@@ -1,0 +1,11 @@
+# Build artifacts
+obj/
+bin/
+*.o
+*.exe
+disk_analyzer
+
+# Generated runtime scan outputs
+scan_data.json
+scan_output.json
+*.json
