@@ -820,7 +820,7 @@
     <div class="ribbon-actions">
       <!-- Dataset Selector Dropdown -->
       <select id="datasetSelect" class="ribbon-btn" style="outline:none;" onchange="handleDatasetChange(this.value)">
-        <option value="baobab_screenshot" selected>📷 Preset: Home Folder (Screenshot)</option>
+        <option value="baobab_screenshot" selected>🏠 Preset: Home Folder</option>
         <option value="linux_root">🐧 Preset: Linux Root (/)</option>
         <option value="live_scan">📊 Latest Scan (scan_data.json)</option>
         <option value="custom_json">📄 Upload Custom JSON...</option>
@@ -2335,7 +2335,7 @@ struct stat {
         historyIndex = 0;
         expandedPaths.clear();
         updateUI();
-        showToast("Loaded Preset: Home Folder (Screenshot)");
+        showToast("Loaded Preset: Home Folder");
       } else if (val === "linux_root") {
         rootData = JSON.parse(JSON.stringify(DATASET_LINUX_ROOT));
         assignColorsRecursive(rootData, 0, 0);
