@@ -637,7 +637,7 @@
     }
 
     /* =========================================================
-       OS CCA VIVA & INODE INSPECTOR MODAL
+       OS INODE & SYSTEM CALL INSPECTOR MODAL
        ========================================================= */
     .modal-overlay {
       position: fixed;
@@ -782,21 +782,6 @@
       font-size: 0.82rem;
     }
 
-    .viva-item {
-      margin-bottom: 12px;
-      border-bottom: 1px solid var(--border-color);
-      padding-bottom: 12px;
-    }
-    .viva-q {
-      font-weight: 700;
-      color: var(--text-main);
-      margin-bottom: 4px;
-    }
-    .viva-a {
-      color: var(--text-muted);
-      font-size: 0.84rem;
-    }
-
     /* Modal Footer */
     .modal-footer {
       padding: 12px 20px;
@@ -852,8 +837,8 @@
       </button>
       <input type="file" id="fallbackFolderInput" webkitdirectory directory style="display:none" onchange="handleFallbackDirectory(event)">
 
-      <!-- OS Inode & Viva Defense Inspector -->
-      <button class="ribbon-btn" onclick="openInspectorModal()" title="View Inodes, VFS syscalls, st_size vs st_blocks, and viva questions">
+      <!-- OS Inode & System Call Inspector -->
+      <button class="ribbon-btn" onclick="openInspectorModal()" title="View Inodes, VFS syscalls, and st_size vs st_blocks">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <circle cx="12" cy="12" r="10"></circle>
           <line x1="12" y1="16" x2="12" y2="12"></line>
@@ -1024,7 +1009,7 @@
     </div>
   </div>
 
-  <!-- OS CCA INODE & VIVA DEFENSE MODAL -->
+  <!-- OS INODE & SYSTEM CALL INSPECTOR MODAL -->
   <div class="modal-overlay" id="inspectorModal">
     <div class="modal-dialog">
       <div class="modal-header">
@@ -1043,7 +1028,6 @@
         <button class="modal-tab-btn active" onclick="switchModalTab('vfs')">VFS & System Calls</button>
         <button class="modal-tab-btn" onclick="switchModalTab('calculator')">Block Allocation Calculator</button>
         <button class="modal-tab-btn" onclick="switchModalTab('dedup')">Hardlink Deduplication</button>
-        <button class="modal-tab-btn" onclick="switchModalTab('viva')">Top 10 Viva Questions</button>
       </div>
 
       <div class="modal-body" id="modalBody">
@@ -1102,22 +1086,6 @@ struct stat {
               <p style="font-size:0.82rem; margin-top:4px;">A hash set <code>std::unordered_set&lt;InodeKey&gt; visited_inodes</code> records each <code>(st_dev, st_ino)</code> encountered. When <code>st_nlink &gt; 1</code>, if the inode has already been visited, the analyzer adds 0 to physical block allocation while keeping apparent file listing accurate!</p>
             </div>
           </div>
-        </div>
-
-        <!-- Tab 4: Top 10 Viva Questions -->
-        <div id="tab_viva" class="modal-tab-content" style="display:none;">
-          <div class="viva-item">
-            <div class="viva-q">1. Why does the analyzer use <code>lstat()</code> instead of <code>stat()</code>?</div>
-            <div class="viva-a"><code>stat()</code> follows symbolic links. If a symlink points to a parent directory (e.g. <code>link -> ..</code>), it causes infinite recursive looping and stack overflow. <code>lstat()</code> reads the symlink's own metadata without dereferencing it.</div>
-          </div>
-          <div class="viva-q">2. Why does a 10-byte file show 4.1 kB on disk?</div>
-          <div class="viva-a">ext4 filesystem allocates storage in fixed 4 KiB clusters. The minimum allocatable unit is 1 block (4,096 bytes). The remaining 4,086 bytes are wasted due to internal fragmentation.</div>
-          <div class="viva-q">3. How does the multi-threaded scanner avoid race conditions?</div>
-          <div class="viva-a">The traversal uses a Producer-Consumer ThreadPool with a synchronized work queue protected by <code>std::mutex</code> and condition variables. Aggregation uses bottom-up reduction to prevent lock contention.</div>
-          <div class="viva-q">4. What is a sparse file?</div>
-          <div class="viva-a">A file where large spans of null bytes do not allocate physical disk blocks. For sparse files, <code>st_blocks * 512 &lt; st_size</code>.</div>
-          <div class="viva-q">5. What is the mathematical basis of the Rings Chart (Sunburst)?</div>
-          <div class="viva-a">The total circle represents 2π radians. Each immediate child subtends an angle proportional to <code>size / total_size</code>. Descendants recursively partition their parent's angular span.</div>
         </div>
       </div>
 
