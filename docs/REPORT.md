@@ -164,27 +164,7 @@ Benchmark performed on a directory containing **12,450 files across 1,820 subdir
 
 ---
 
-## 8. Viva Voce & Examination Defense Guide
 
-### Question 1: Why can a file's physical disk allocation (`st_blocks * 512`) be larger than its apparent size (`st_size`)?
-**Answer**: Filesystems allocate disk space in granular chunks known as blocks (typically 4,096 bytes). If a file contains 100 bytes, `st_size` reports 100 bytes, but the OS must assign a minimum of one 4 KiB block to store it. The unused portion within that block is called **internal fragmentation**. Thus, physical allocation exceeds apparent size.
-
-### Question 2: Can physical disk allocation ever be SMALLER than apparent size?
-**Answer**: Yes, in the case of **sparse files**. When an application creates a file and uses `lseek()` to jump forward past unwritten data, the OS creates "holes." The filesystem does not allocate physical disk blocks for these zero-filled regions until actual data is written. Consequently, `st_size` may report 10 GiB, while `st_blocks * 512` may only occupy a few kilobytes.
-
-### Question 3: How does your program handle hard links, and why is that important?
-**Answer**: Hard links are multiple directory entries (dentries) pointing to the same physical inode (`st_ino`) on the same device (`st_dev`). If a 500 MiB file has two hard links, naive tools would report 1,000 MiB of disk usage. Our project implements an `InodeTracker` hash table. When `st_nlink > 1`, we check if `(st_dev, st_ino)` has already been visited; if so, we zero out the physical allocation for subsequent links, ensuring accurate space accounting.
-
-### Question 4: Why did you use `lstat()` instead of `stat()`?
-**Answer**: `stat()` follows symbolic links to their target. If a symlink points to a parent directory (e.g., `link -> ..`), recursive traversal using `stat()` would enter an infinite loop. `lstat()` returns information about the symbolic link itself, allowing our program to identify it (`S_ISLNK`), record its size, and avoid circular recursion.
-
-### Question 5: How does your multithreading model avoid lock contention during tree construction?
-**Answer**: Rather than having worker threads contend for locks on shared parent nodes to update cumulative sizes during traversal, our architecture separates traversal from aggregation. Each worker thread is the sole writer to its directory's child list. Once all workers complete, a fast single-threaded bottom-up post-order reduction aggregates cumulative sizes in a fraction of a millisecond with zero lock contention.
-
-### Question 6: What happens when a user deletes a file using the `[d]` key in your TUI?
-**Answer**: The program invokes the `unlink()` system call. In Unix/Linux, `unlink()` decrements the inode's link count (`st_nlink`). If other hard links or open file descriptors still exist, the file data remains intact. Once `st_nlink == 0` and all open file descriptors are closed, the filesystem driver deallocates the blocks, returning them to the free block pool.
-
----
 
 ## 9. Conclusion
 
