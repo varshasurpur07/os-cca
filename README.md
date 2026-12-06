@@ -106,4 +106,4 @@ Disk: 450.20 GiB Total | 180.50 GiB Available (40.1% free) | FS: POSIX (VFS)
 
 - **Live Web Dashboard (UI Preview):** https://varshasurpur07.github.io/os-cca/web/dashboard.html
 - **Presentation Slides:** https://varshasurpur07.github.io/os-cca/docs/slides.html
-- **GitHub Repository:** https://github.com/varshasurpur07/os-cca
+
